@@ -1,0 +1,3651 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111214">
+<meta name="application-name" content="다운더라인">
+<meta name="description" content="다운더라인 테니스 클럽 전적·랭킹">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="다운더라인">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>다운더라인</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --lime: #CDE61C;
+    --win: #146B3E;
+    --lose: #B42318;
+    --warn: #8A5A00;
+    --danger-fill: #B42318;
+    --on-danger: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #CDE61C;
+      --on-key: #111214;
+      --win: #4CC38A;
+      --lose: #FF7B72;
+      --warn: #E3A008;
+      --danger-fill: #C7372D;
+      --on-danger: #FFFFFF;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    font-size: 15px;
+    line-height: 1.45;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  body.sheet-open { overflow: hidden; }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: .55; }
+  h1, h2, p { margin: 0; }
+
+  /* header */
+  .top {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex: 0 0 auto;
+    background: #010206;
+    display: inline-flex;
+  }
+  .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; flex: 1; min-width: 0; }
+  .top-right { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 0 auto; }
+  .who { font-size: 13px; color: var(--quiet); font-weight: 500; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 480px) { .who { display: none; } }
+
+  .app { max-width: 720px; margin: 0 auto; padding: 0 16px 40px; }
+  body.has-nav .app { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+
+  .card { background: var(--card); border-radius: 20px; padding: 16px; }
+  .card + .card { margin-top: 10px; }
+  .sec-title { font-size: 13px; font-weight: 600; color: var(--quiet); margin: 18px 4px 8px; }
+  .sec-sub { font-size: 12.5px; color: var(--quiet); margin: -6px 4px 10px; }
+
+  /* chips */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sub-chips { margin-top: 16px; }
+  .sub-chips + .list-card { margin-top: 10px; }
+  .chip {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.on { background: var(--key); color: var(--on-key); font-weight: 600; }
+  .chip-sm { padding: 0 14px; font-size: 13px; }
+
+  /* summary */
+  .summary { padding: 18px 18px 16px; }
+  .sum-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .sum-big { font-size: 36px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+  .sum-big .unit { font-size: 60%; font-weight: 600; color: var(--quiet); margin-left: 2px; }
+  .sum-cap { font-size: 13px; color: var(--quiet); margin-top: 2px; }
+  .sum-right { text-align: right; flex-shrink: 0; }
+  .sum-total-num { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .unit-sm { font-size: 13px; color: var(--quiet); margin-left: 2px; font-weight: 500; }
+  .sum-wl { font-size: 13px; margin-top: 2px; display: flex; gap: 6px; justify-content: flex-end; }
+  .sum-wl .w { color: var(--win); font-weight: 600; }
+  .sum-wl .l { color: var(--lose); font-weight: 600; }
+  .bar { height: 8px; border-radius: 999px; background: var(--fill); margin-top: 14px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--win); border-radius: 999px; }
+
+  /* ranking card */
+  .rank-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    font: inherit;
+    color: var(--text);
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px 16px 12px;
+    margin-top: 10px;
+    transition: transform 120ms ease-out;
+  }
+  .rank-card:active { transform: scale(.99); }
+  .rank-head { display: flex; align-items: center; gap: 8px; }
+  .rank-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+  .rank-sub-title { display: block; font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .rank-more { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--quiet); flex-shrink: 0; }
+  .rank-rows { display: block; margin-top: 6px; }
+  .rank-loading { display: block; padding: 14px 0 6px; font-size: 13.5px; color: var(--quiet); }
+  .rank-foot { display: block; font-size: 13px; color: var(--quiet); padding-top: 8px; }
+  .rank-foot b { color: var(--text); font-weight: 700; }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    margin: 0 -10px;
+    border-radius: 12px;
+    min-height: 50px;
+    text-align: left;
+  }
+  .rank-row.me { background: var(--fill); }
+  .rank-no { flex: 0 0 24px; width: 24px; text-align: center; font-size: 15px; font-weight: 700; color: var(--quiet); display: inline-flex; align-items: center; justify-content: center; }
+  .rank-no.has-crown { flex-basis: 28px; width: 28px; }
+  .crown { width: 26px; height: 26px; display: block; }
+  .rank-row.me .rank-no { color: var(--text); }
+  .rank-mid { flex: 1; min-width: 0; }
+  .rank-name { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .rank-sub { display: block; font-size: 12px; color: var(--quiet); margin-top: 1px; }
+  .rank-pts { flex: 0 0 auto; font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .rank-pts .unit-sm { margin-left: 1px; }
+
+  /* highlights */
+  .hl-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .hl {
+    background: var(--fill);
+    border: 0;
+    font: inherit;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    border-radius: 12px;
+    padding: 11px 10px;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    width: 100%;
+    transition: transform 120ms ease-out;
+  }
+  .hl:active { transform: scale(.97); }
+  .hl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; width: 100%; }
+  .hl-chev { color: var(--faint); margin-top: 1px; }
+  .hl-label { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.3; color: var(--quiet); font-weight: 500; }
+  .hl-name { font-size: 15px; font-weight: 700; line-height: 1.3; margin-top: 2px; }
+  .hl-sub { font-size: 12px; color: var(--quiet); margin-top: auto; }
+
+  /* list rows */
+  .list-card { padding: 6px 16px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; min-height: 56px; }
+  .row-main { min-width: 0; flex: 1; }
+  .row-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .row-sub { display: block; font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+  .row-right { text-align: right; flex-shrink: 0; }
+  .row-rate { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .row-wl { display: block; font-size: 12px; color: var(--quiet); margin-top: 1px; }
+  .mini-tag { font-size: 11px; font-weight: 600; color: var(--quiet); background: var(--fill); border-radius: 999px; padding: 1px 6px; white-space: nowrap; }
+  .row-name .mini-tag { background: var(--ground); }
+  .empty { padding: 18px 4px; text-align: center; font-size: 14px; color: var(--quiet); }
+
+  /* buttons */
+  .btn-key {
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 16px;
+    font-weight: 600;
+    transition: transform 120ms ease-out;
+  }
+  .btn-key:active { transform: scale(.97); }
+  .btn-fill { border: 0; background: var(--fill); color: var(--text); border-radius: 12px; transition: transform 120ms ease-out; }
+  .btn-fill:active { transform: scale(.97); }
+  .btn-sm { width: auto; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; flex: 0 0 auto; }
+  .btn-text-danger { color: var(--lose); }
+  .btn-danger {
+    border: 0;
+    border-radius: 12px;
+    background: var(--danger-fill);
+    color: var(--on-danger);
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 14px;
+    transition: transform 120ms ease-out;
+  }
+  .btn-danger:active { transform: scale(.97); }
+
+  /* fields */
+  .field { margin-bottom: 16px; }
+  .label { display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--faint); }
+  .input, .select, textarea {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    padding: 12px 13px;
+    outline: none;
+  }
+  .select { -webkit-appearance: none; appearance: none; padding-right: 38px; }
+  textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+  .input::placeholder, textarea::placeholder { color: var(--faint); }
+  .input:focus, .select:focus, textarea:focus { box-shadow: 0 0 0 2px var(--key); }
+  input[type="date"] { color-scheme: light dark; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; }
+  .select-wrap { position: relative; }
+  .sel-chev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--quiet); }
+  .picker-host { display: flex; flex-direction: column; gap: 8px; }
+  .person-search { padding-right: 13px; }
+  .suggest {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 4px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .suggest-item:hover, .suggest-item:active { background: var(--card); }
+  .suggest-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--key);
+    color: var(--on-key);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+  .suggest-avatar.is-guest { background: var(--card); color: var(--quiet); }
+  .suggest-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .suggest-empty { font-size: 12.5px; color: var(--quiet); padding: 8px 10px; line-height: 1.4; }
+  .picked { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--quiet); }
+  .picked-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picked-clear {
+    border: 0;
+    background: var(--fill);
+    color: var(--quiet);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 17px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  .list-tools { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .guest-target-actions { margin-top: 14px; }
+  .guest-target-actions > button { width: 100%; }
+
+  .seg { display: flex; gap: 4px; background: var(--fill); border-radius: 14px; padding: 4px; }
+  .seg button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 120ms ease-out;
+  }
+  .seg button:active { transform: scale(.97); }
+  .seg button.on { background: var(--key); color: var(--on-key); font-weight: 600; }
+
+  .hint { font-size: 12.5px; color: var(--quiet); margin-top: 6px; }
+  .msg { font-size: 13.5px; margin-top: 10px; line-height: 1.4; }
+  .msg.err { color: var(--lose); }
+  .msg.ok { color: var(--win); }
+
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 8px 8px 8px 14px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #f-submit { margin-top: 6px; }
+
+  /* matches */
+  .match { padding: 15px 16px; }
+  .m-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .m-date { font-size: 15px; font-weight: 600; }
+  .m-tags { display: flex; gap: 6px; flex-shrink: 0; }
+  .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .tag.win { color: var(--win); }
+  .tag.lose { color: var(--lose); }
+  .tag.warn { color: var(--warn); }
+  .m-score { font-size: 18px; font-weight: 700; margin-top: 8px; letter-spacing: -0.01em; }
+  .m-people { display: block; font-size: 14px; margin-top: 6px; }
+  .m-extra { font-size: 13px; color: var(--quiet); margin-top: 4px; }
+  .m-by { display: block; font-size: 12.5px; color: var(--quiet); margin-top: 4px; }
+  .match-main {
+    position: relative;
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0 24px 0 0;
+    margin: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .match-main:active { transform: scale(.99); }
+  .m-chev { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .m-noscore { font-size: 13px; color: var(--faint); margin-top: 8px; }
+  .m-detail-line { font-size: 13.5px; color: var(--quiet); margin-top: 4px; }
+  .m-note { font-size: 13px; color: var(--quiet); }
+  .detail-match + .detail-match { margin-top: 10px; }
+  .m-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .m-actions > button { flex: 1; }
+  .m-actions.confirm { flex-direction: column; align-items: stretch; }
+  .confirm-text { font-size: 13px; color: var(--quiet); }
+  .confirm-row { display: flex; gap: 8px; }
+  .confirm-row > button { flex: 1; }
+
+  /* admin rows */
+  .admin-row { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+  .admin-row .row-acts { display: flex; gap: 8px; width: 100%; }
+  .admin-row .row-acts > button { flex: 1 1 auto; }
+  .row-acts.confirm { flex-direction: column; align-items: stretch; }
+
+  /* bottom nav */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    padding: 18px 12px calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--ground) 0%, var(--ground) 80%, transparent 100%);
+  }
+  .nav-inner { display: flex; width: 100%; max-width: 688px; gap: 4px; }
+  .nav-btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 56px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--quiet);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    transition: transform 120ms ease-out;
+  }
+  .nav-btn:active { transform: scale(.97); }
+  .nav-btn.on { background: var(--fill); color: var(--text); font-weight: 600; }
+  .glyph { width: 20px; height: 20px; flex: 0 0 auto; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 8px);
+    z-index: 60;
+    background: var(--text);
+    color: var(--ground);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    max-width: calc(100vw - 48px);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* auth / offline */
+  .auth-tabs { margin-bottom: 16px; }
+  .note-card { margin-top: 10px; font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+  .rebind-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .rebind-desc { font-size: 13.5px; color: var(--quiet); line-height: 1.55; margin-bottom: 14px; }
+  .recovery-card { margin-bottom: 12px; }
+  .recovery-row { margin: 10px 0 2px; padding: 12px 14px; border-radius: 12px; background: var(--fill); text-align: center; }
+  .recovery-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; letter-spacing: 0.06em; word-break: break-all; }
+  .recovery-key.masked { color: var(--quiet); }
+  .off-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .off-sub { font-size: 14px; color: var(--quiet); margin-top: 6px; }
+  .off-line { font-size: 14px; margin-top: 12px; font-weight: 600; }
+  #offline-retry { margin-top: 16px; }
+
+  /* brand hero (비로그인 화면) */
+  .auth-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 18px; }
+  .hero-logo {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #010206;
+    display: block;
+  }
+  .hero-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--quiet); }
+  .fixed-val {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 13px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .fixed-val .opt { font-weight: 500; }
+
+  /* profile + avatar */
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--fill);
+    color: var(--quiet);
+    font-weight: 700;
+    flex: 0 0 auto;
+    line-height: 1;
+    user-select: none;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar-sm { width: 30px; height: 30px; font-size: 13px; }
+  .avatar-md { width: 40px; height: 40px; font-size: 15px; }
+  .avatar-lg { width: 56px; height: 56px; font-size: 21px; }
+  .profile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .profile-avatar-btn {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 50%;
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    transition: transform 120ms ease-out;
+  }
+  .profile-avatar-btn:active { transform: scale(.96); }
+  .profile-mid { flex: 1; min-width: 0; }
+  .profile-name { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .profile-role { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+  .profile-menu { display: flex; gap: 8px; width: 100%; }
+  .profile-menu > button { flex: 1; }
+  .profile-edit-btn { flex: 0 0 auto; }
+  /* my page */
+  .mypage-top { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; margin-bottom: 10px; border-bottom: 1px solid var(--fill); }
+  .mypage-top .profile-mid { flex: 1; min-width: 0; }
+  .mypage-meta { font-size: 13px; color: var(--quiet); margin-top: 3px; }
+  .mypage-role { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 700; margin-top: 6px; }
+  .mypage-role.is-player { background: var(--fill); color: var(--text); }
+  .mypage-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .mypage-actions > button { flex: 1 1 auto; }
+  .mypage-note { font-size: 12.5px; color: var(--quiet); line-height: 1.55; margin-top: 10px; }
+  .mypage-h { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .me-tag { background: var(--lime) !important; color: #111214 !important; font-weight: 700; }
+  .staff-row .row-name .tag { margin-left: 0; }
+
+  /* ranking sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(0 0 0 / .42);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--ground);
+    border-radius: 24px 24px 0 0;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sheet-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    transition: transform 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(.97); }
+  .sheet-sub { font-size: 12.5px; color: var(--quiet); margin: 4px 0 12px; }
+  .me-card {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .me-id { display: flex; align-items: center; gap: 12px; }
+  .me-cap { font-size: 12.5px; color: var(--quiet); }
+  .me-rank { font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+  .me-rank .unit { font-size: 60%; color: var(--quiet); font-weight: 600; margin-left: 1px; }
+  .me-right { text-align: right; }
+  .me-pts { font-size: 20px; font-weight: 700; }
+  .me-pts .unit-sm { margin-left: 1px; }
+  .me-wl { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+  .rank-list { margin-top: 10px; }
+  .sheet-title-grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet-more { width: 100%; margin-top: 10px; }
+  .list-more { width: 100%; margin-top: 6px; }
+  .sheet-target { margin: 12px 4px 0; }
+  .sheet-actions { margin-top: 12px; }
+
+  /* 누를 수 있는 행 */
+  .row-btn {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .row-btn:active { transform: scale(.99); }
+  .row-chev { color: var(--faint); flex: 0 0 auto; }
+
+  @media (min-width: 640px) {
+    .sheet-backdrop { align-items: center; padding: 24px; }
+    .sheet { border-radius: 24px; max-height: 84vh; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="glyph-chart-bar" viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20V10M20 20V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+  <span class="brand-logo"><img src="/logo.jpg" alt="다운더라인 로고" width="32" height="32"></span>
+  <h1 class="brand">다운더라인</h1>
+  <div class="top-right" id="top-right" hidden>
+    <span class="who" id="who"></span>
+    <button class="btn-fill btn-sm" id="mypage-btn" type="button">마이페이지</button>
+    <button class="btn-fill btn-sm" id="logout-btn" type="button">로그아웃</button>
+  </div>
+</header>
+
+<main class="app">
+  <!-- 오프라인 / 서버 연결 실패 -->
+  <section id="screen-offline" hidden>
+    <div class="card">
+      <div class="off-title">서버에 연결할 수 없어요</div>
+      <div class="off-sub">인터넷 연결을 확인한 뒤 다시 시도해 주세요. 연결되면 전적과 랭킹이 그대로 이어져요.</div>
+      <div class="off-line" id="off-stats"></div>
+      <button class="btn-key" id="offline-retry" type="button">다시 연결</button>
+    </div>
+  </section>
+
+  <!-- 로그인 / 가입 -->
+  <section id="screen-auth" hidden>
+    <div class="auth-hero">
+      <span class="hero-logo"><img src="/logo.jpg" alt="다운더라인 로고" width="132" height="132"></span>
+      <div class="hero-sub">DOWN THE LINE · UIJEONGBU</div>
+    </div>
+    <div class="card auth-card">
+      <div class="chips auth-tabs" id="auth-tabs" role="tablist">
+        <button type="button" class="chip on" id="auth-tab-login" role="tab">로그인</button>
+        <button type="button" class="chip" id="auth-tab-register" role="tab">가입 신청</button>
+      </div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label class="label" for="login-name">이름(아이디)</label>
+          <input class="input" id="login-name" name="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="이름(아이디)">
+        </div>
+        <div class="field">
+          <label class="label" for="login-birth">비밀번호 (생년월일 8자리)</label>
+          <input class="input" id="login-birth" name="birth" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="예: 19870212">
+        </div>
+        <button class="btn-key" id="login-submit" type="submit">로그인</button>
+        <div class="msg" id="login-msg" role="status"></div>
+      </form>
+      <form id="register-form" novalidate hidden>
+        <div class="field">
+          <label class="label" for="reg-name">이름(아이디)</label>
+          <input class="input" id="reg-name" name="username" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="한글·영문·숫자 2~20자 (공백 없이)">
+        </div>
+        <div class="field">
+          <label class="label" for="reg-birth">생년월일 (8자리)</label>
+          <input class="input" id="reg-birth" name="birth" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="예: 19870212">
+        </div>
+        <div class="field">
+          <span class="label">성별</span>
+          <div class="seg" id="reg-gender" role="group" aria-label="성별">
+            <button type="button" data-g="남">남</button>
+            <button type="button" data-g="여">여</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">가입 권한</span>
+          <div class="fixed-val">선수 <span class="opt">(일반 회원 · 승인 후 이용)</span></div>
+        </div>
+        <button class="btn-key" id="reg-submit" type="submit">가입 신청</button>
+        <div class="msg" id="reg-msg" role="status"></div>
+      </form>
+      <div id="rebind-panel" hidden>
+        <div class="rebind-title">새 기기로 개발자 계정 이전</div>
+        <div class="rebind-desc" id="rebind-desc">이 개발자 계정은 다른 기기에 등록되어 있어요. 이전 기기의 <b>마이페이지</b>에 있는 복구키를 입력하면 이 기기로 옮겨집니다.</div>
+        <div class="field">
+          <label class="label" for="rebind-key">복구키</label>
+          <input class="input" id="rebind-key" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DTL-XXXX-XXXX-XXXX">
+        </div>
+        <button class="btn-key" id="rebind-submit" type="button">기기 이전하고 로그인</button>
+        <button class="btn-fill" id="rebind-cancel" type="button" style="margin-top:8px">뒤로</button>
+        <div class="msg" id="rebind-msg" role="status"></div>
+      </div>
+    </div>
+    <div class="card note-card">
+      회원가입 후 개발자가 승인하면 로그인해 전적을 기록할 수 있어요. 이름(아이디)과 생년월일 8자리(비밀번호)로 로그인해요.
+    </div>
+  </section>
+
+  <!-- 로그인 후 -->
+  <section id="screen-app" hidden>
+    <section id="tab-stats" class="tab" hidden>
+      <div id="stats-root"></div>
+    </section>
+
+    <section id="tab-record" class="tab" hidden>
+      <div class="banner" id="edit-banner" hidden>
+        <span>경기 수정 중</span>
+        <button type="button" class="btn-fill btn-sm" id="edit-cancel">취소</button>
+      </div>
+      <form id="match-form" class="card form-card" novalidate>
+        <div class="field">
+          <label class="label" for="f-date">날짜</label>
+          <input type="date" class="input" id="f-date">
+        </div>
+        <div class="field">
+          <span class="label">경기 방식</span>
+          <div class="seg" id="f-type" role="group" aria-label="경기 방식">
+            <button type="button" data-type="doubles" class="on">복식</button>
+            <button type="button" data-type="singles">단식</button>
+          </div>
+        </div>
+        <div id="slots-doubles">
+          <div class="field">
+            <span class="label">내 파트너</span>
+            <div class="picker-host" id="picker-partner"></div>
+          </div>
+          <div class="field">
+            <span class="label">상대 1</span>
+            <div class="picker-host" id="picker-opp1"></div>
+          </div>
+          <div class="field">
+            <span class="label">상대 2</span>
+            <div class="picker-host" id="picker-opp2"></div>
+          </div>
+        </div>
+        <div id="slots-singles" hidden>
+          <div class="field">
+            <span class="label">상대</span>
+            <div class="picker-host" id="picker-single"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="f-score">스코어 <span class="opt">(선택)</span></label>
+          <input class="input" id="f-score" maxlength="60" autocomplete="off" placeholder="예: 6:4 / 4:6 / 10:7 (내 점수 : 상대 점수)">
+        </div>
+        <div class="field">
+          <span class="label">결과</span>
+          <div class="seg" id="f-result" role="group" aria-label="경기 결과">
+            <button type="button" data-result="win">승</button>
+            <button type="button" data-result="loss">패</button>
+          </div>
+          <div class="hint" id="f-result-hint">스코어를 입력하면 자동으로 판정돼요.</div>
+        </div>
+        <div class="field">
+          <label class="label" for="f-court">코트 <span class="opt">(선택)</span></label>
+          <input class="input" id="f-court" maxlength="40" autocomplete="off" placeholder="예: 서초 테니스장">
+        </div>
+        <div class="field">
+          <label class="label" for="f-memo">메모 <span class="opt">(선택)</span></label>
+          <textarea class="input" id="f-memo" rows="2" maxlength="300" placeholder="오늘 경기 메모"></textarea>
+        </div>
+        <button class="btn-key" id="f-submit" type="submit">경기 저장</button>
+        <div class="msg" id="f-msg" role="status"></div>
+      </form>
+    </section>
+
+    <section id="tab-list" class="tab" hidden>
+      <div id="list-root"></div>
+    </section>
+
+    <section id="tab-admin" class="tab" hidden>
+      <div class="chips" id="admin-chips"></div>
+      <div id="admin-body"></div>
+    </section>
+
+    <section id="tab-staff" class="tab" hidden>
+      <div class="chips" id="staff-chips"></div>
+      <div id="staff-body"></div>
+    </section>
+  </section>
+</main>
+
+<input type="file" id="avatar-file" accept="image/*" hidden>
+
+<nav class="bottom-nav" id="bottom-nav" hidden aria-label="주요 메뉴">
+  <div class="nav-inner" id="nav-inner"></div>
+</nav>
+
+<!-- 전체 랭킹 시트 -->
+<div class="sheet-backdrop" id="rank-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rank-sheet-title">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="rank-sheet-title">다운더라인 랭킹</h2>
+      <button type="button" class="icon-btn" id="rank-sheet-close" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <p class="sheet-sub">승리 3점 · 패배 1점 (단식·복식 모두, 복식은 팀원 각각)</p>
+    <div class="chips" id="rank-sheet-chips"></div>
+    <div id="rank-sheet-me"></div>
+    <div id="rank-sheet-list"></div>
+  </div>
+</div>
+
+<!-- 상세 시트 (대상자별 전적·전체 목록·하이라이트 Top5·경기 상세) -->
+<div class="sheet-backdrop" id="detail-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="sheet-head">
+      <button type="button" class="icon-btn" id="detail-back" aria-label="뒤로" hidden>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+      </button>
+      <h2 class="sheet-title sheet-title-grow" id="detail-title"></h2>
+      <button type="button" class="icon-btn" id="detail-close" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOKEN_KEY = 'dtl_token';
+  var DEVICE_KEY_STORAGE = 'dtl_device_key';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var PICKER_SLOTS = ['single', 'partner', 'opp1', 'opp2'];
+
+  function loadDeviceKey() {
+    var k = '';
+    try { k = localStorage.getItem(DEVICE_KEY_STORAGE) || ''; } catch (e) {}
+    if (k && k.length >= 32) return k;
+    var bytes = new Uint8Array(32);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < 32; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    var hex = '';
+    for (var j = 0; j < bytes.length; j++) hex += ('0' + bytes[j].toString(16)).slice(-2);
+    try { localStorage.setItem(DEVICE_KEY_STORAGE, hex); } catch (e) {}
+    return hex;
+  }
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function span(cls, text) { return el('span', cls, text); }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function glyph(name, size) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'glyph');
+    svg.setAttribute('aria-hidden', 'true');
+    if (size) { svg.setAttribute('width', String(size)); svg.setAttribute('height', String(size)); }
+    var use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#glyph-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+  function button(text, cls, onClick) {
+    var b = el('button', cls, text);
+    b.type = 'button';
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  }
+
+  var state = {
+    token: '',
+    deviceKey: loadDeviceKey(),
+    me: null,
+    users: [],
+    tab: 'stats',
+    authTab: 'login',
+    gender: '',
+    statsFilter: 'all',
+    statsSub: 'partners',
+    listFilter: 'all',
+    records: {},
+    ranking: {},
+    profileMenuOpen: false,
+    avatarBusy: false,
+    rebind: null,
+    form: { type: 'doubles', result: null, editingId: null },
+    admin: { sub: 'pending', users: [], viewId: null, filter: 'all', subView: 'partners', records: null },
+    staff: { sub: 'pending', users: [] },
+    polling: false
+  };
+
+  function isDevMode() { return !!(state.me && state.me.role === 'developer'); }
+  function isStaffMode() { return !!(state.me && state.me.role === 'staff' && !isDevMode()); }
+  function roleLabel(role) {
+    return role === 'developer' ? '앱 개발자' : role === 'staff' ? '운영진' : role === 'player' ? '선수' : String(role || '');
+  }
+
+  var avatarCache = {};
+
+  try { state.token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+
+  function setToken(t) {
+    state.token = t || '';
+    try {
+      if (state.token) localStorage.setItem(TOKEN_KEY, state.token);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = {};
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    if (state.deviceKey) headers['X-Device-Key'] = state.deviceKey;
+    return fetch('api/' + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    }).catch(function () {
+      var err = new Error('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.');
+      err.network = true;
+      throw err;
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok || !data || data.ok === false) {
+          var err2 = new Error((data && data.error) || '요청을 처리하지 못했어요.');
+          err2.status = res.status;
+          err2.code = data && data.code;
+          throw err2;
+        }
+        return data;
+      });
+    });
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function fmtDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+    var p = iso.split('-').map(Number);
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+    return iso + ' (' + wd + ')';
+  }
+  function fmtBirth(b) {
+    if (!b || String(b).length !== 8) return b || '—';
+    b = String(b);
+    return b.slice(0, 4) + '-' + b.slice(4, 6) + '-' + b.slice(6, 8);
+  }
+  function fmtRate(v) {
+    if (v === null || v === undefined) return '—';
+    return (Number.isInteger(v) ? String(v) : Number(v).toFixed(1)) + '%';
+  }
+  function statusLabel(s) {
+    return s === 'approved' ? '승인됨' : s === 'pending' ? '승인 대기' : s === 'rejected' ? '거절됨' : s;
+  }
+  function filterLabel(f) {
+    return f === 'singles' ? '단식' : f === 'doubles' ? '복식' : '전체';
+  }
+  function initialOf(name) {
+    var s = String(name || '?').trim();
+    return s ? s.charAt(0) : '?';
+  }
+  function fetchAvatar(url) {
+    if (!url) return Promise.resolve(null);
+    if (Object.prototype.hasOwnProperty.call(avatarCache, url)) return Promise.resolve(avatarCache[url]);
+    var headers = {};
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    return fetch('api/' + url, { headers: headers, cache: 'no-store' }).then(function (res) {
+      if (!res.ok) return null;
+      return res.blob();
+    }).then(function (blob) {
+      var obj = blob ? URL.createObjectURL(blob) : null;
+      avatarCache[url] = obj;
+      return obj;
+    }).catch(function () { return null; });
+  }
+  function makeAvatar(user, sizeCls) {
+    var wrap = el('span', 'avatar' + (sizeCls ? ' ' + sizeCls : ''));
+    var fallback = function () {
+      wrap.classList.add('avatar-initial');
+      wrap.textContent = initialOf(user && user.name);
+    };
+    if (user && user.has_avatar && user.avatar_url) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      wrap.appendChild(img);
+      fetchAvatar(user.avatar_url).then(function (src) {
+        if (src) img.src = src;
+        else { clear(wrap); fallback(); }
+      });
+    } else {
+      fallback();
+    }
+    return wrap;
+  }
+  function setMsg(target, text, isError, isOk) {
+    var node = typeof target === 'string' ? $(target) : target;
+    if (!node) return;
+    node.textContent = text || '';
+    node.className = 'msg' + (isError ? ' err' : (isOk ? ' ok' : ''));
+  }
+
+  /* ---------------- screens ---------------- */
+
+  function showScreen(name) {
+    $('#screen-offline').hidden = name !== 'offline';
+    $('#screen-auth').hidden = name !== 'auth';
+    $('#screen-app').hidden = name !== 'app';
+    $('#bottom-nav').hidden = name !== 'app';
+    $('#top-right').hidden = name !== 'app';
+    document.body.classList.toggle('has-nav', name === 'app');
+  }
+
+  function retryConnect() {
+    api('me').then(function (res) {
+      if (res.authenticated) {
+        state.me = res.user;
+        return enterApp();
+      }
+      if (state.token) setToken('');
+      showAuthScreen();
+      return null;
+    }).catch(function () {
+      showScreen('offline');
+      toast('아직 서버에 연결할 수 없어요.');
+    });
+  }
+
+  function setAuthTab(tab) {
+    state.authTab = tab;
+    $('#rebind-panel').hidden = true;
+    $('#auth-tabs').hidden = false;
+    $('#auth-tab-login').classList.toggle('on', tab === 'login');
+    $('#auth-tab-register').classList.toggle('on', tab === 'register');
+    $('#login-form').hidden = tab !== 'login';
+    $('#register-form').hidden = tab !== 'register';
+  }
+
+  function showRebindPanel(name, birth, message) {
+    state.rebind = { name: name, birth: birth };
+    $('#auth-tabs').hidden = true;
+    $('#login-form').hidden = true;
+    $('#register-form').hidden = true;
+    $('#rebind-panel').hidden = false;
+    $('#rebind-desc').textContent = '';
+    $('#rebind-desc').appendChild(el('span', '', '"' + name + '" 개발자 계정은 다른 기기에 등록되어 있어요. 이전 기기의 '));
+    $('#rebind-desc').appendChild(el('b', '', '마이페이지'));
+    $('#rebind-desc').appendChild(el('span', '', '에 있는 복구키를 입력하면 이 기기로 옮겨집니다.'));
+    $('#rebind-key').value = '';
+    setMsg('#rebind-msg', message || '복구키를 입력해 주세요.', false);
+    setTimeout(function () { try { $('#rebind-key').focus(); } catch (e) {} }, 30);
+  }
+
+  function cancelRebind() {
+    setAuthTab('login');
+    setMsg('#login-msg', '', false);
+  }
+
+  function onRebindSubmit() {
+    var key = $('#rebind-key').value.trim();
+    var rb = state.rebind || {};
+    if (!key) { setMsg('#rebind-msg', '복구키를 입력해 주세요.', true); return; }
+    if (!rb.name || !rb.birth) { cancelRebind(); return; }
+    var btn = $('#rebind-submit');
+    btn.disabled = true;
+    btn.textContent = '이전하는 중…';
+    setMsg('#rebind-msg', '', false);
+    api('admin/rebind-device', {
+      method: 'POST',
+      body: { name: rb.name, birth_date: rb.birth, recovery_key: key, device_key: state.deviceKey }
+    }).then(function (res) {
+      setToken(res.token);
+      state.me = res.user;
+      state.rebind = null;
+      $('#login-birth').value = '';
+      setAuthTab('login');
+      toast(res.message || '새 기기로 이전했어요.');
+      return enterApp();
+    }).catch(function (e) {
+      setMsg('#rebind-msg', e.message || '기기 이전을 하지 못했어요.', true);
+      if (e.code === 'invalid_recovery_key') $('#rebind-key').select();
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '기기 이전하고 로그인';
+    });
+  }
+
+  function showAuthScreen() {
+    showScreen('auth');
+    $('#who').textContent = '';
+    state.rebind = null;
+    setAuthTab('login');
+  }
+
+  function handleAuthLost() {
+    closeRankSheet();
+    closeDetail();
+    setToken('');
+    state.me = null;
+    state.records = {};
+    state.ranking = {};
+    state.users = [];
+    state.staff = { sub: 'pending', users: [] };
+    state.profileMenuOpen = false;
+    showAuthScreen();
+    setMsg('#login-msg', '로그인이 만료됐어요. 다시 로그인해 주세요.', true);
+  }
+
+  /* ---------------- auth actions ---------------- */
+
+  function onLogin(ev) {
+    ev.preventDefault();
+    var name = $('#login-name').value.trim();
+    var birth = $('#login-birth').value.trim();
+    if (!name) { setMsg('#login-msg', '이름(아이디)을 입력해 주세요.', true); return; }
+    if (!/^\d{8}$/.test(birth)) { setMsg('#login-msg', '생년월일 8자리를 입력해 주세요 (예: 19870212).', true); return; }
+    var btn = $('#login-submit');
+    btn.disabled = true;
+    btn.textContent = '로그인 중…';
+    setMsg('#login-msg', '', false);
+    api('login', { method: 'POST', body: { username: name, birth_date: birth, device_key: state.deviceKey } }).then(function (res) {
+      setToken(res.token);
+      state.me = res.user;
+      $('#login-birth').value = '';
+      return enterApp();
+    }).catch(function (e) {
+      if (e.code === 'device_verification_required') {
+        showRebindPanel(name, birth, e.message);
+        return;
+      }
+      setMsg('#login-msg', e.message, true);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '로그인';
+    });
+  }
+
+  function onRegister(ev) {
+    ev.preventDefault();
+    var name = $('#reg-name').value.trim();
+    var birth = $('#reg-birth').value.trim();
+    if (!name) { setMsg('#reg-msg', '이름(아이디)을 입력해 주세요.', true); return; }
+    if (!/^\d{8}$/.test(birth)) { setMsg('#reg-msg', '생년월일 8자리를 입력해 주세요 (예: 19870212).', true); return; }
+    if (!state.gender) { setMsg('#reg-msg', '성별을 선택해 주세요.', true); return; }
+    var btn = $('#reg-submit');
+    btn.disabled = true;
+    btn.textContent = '신청 중…';
+    setMsg('#reg-msg', '', false);
+    api('register', { method: 'POST', body: { username: name, birth_date: birth, gender: state.gender } }).then(function (res) {
+      $('#login-name').value = name;
+      $('#login-birth').value = '';
+      $('#reg-name').value = '';
+      $('#reg-birth').value = '';
+      state.gender = '';
+      $$('#reg-gender button').forEach(function (x) { x.classList.remove('on'); });
+      setAuthTab('login');
+      setMsg('#login-msg', res.message, false, true);
+      $('#login-birth').focus();
+    }).catch(function (e) {
+      setMsg('#reg-msg', e.message, true);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '가입 신청';
+    });
+  }
+
+  function onLogout() {
+    api('logout', { method: 'POST' }).catch(function () {}).then(function () {
+      closeRankSheet();
+      closeDetail();
+      setToken('');
+      state.me = null;
+      state.records = {};
+      state.ranking = {};
+      state.users = [];
+      state.staff = { sub: 'pending', users: [] };
+      state.profileMenuOpen = false;
+      state.tab = 'stats';
+      avatarCache = {};
+      buildNav();
+      showAuthScreen();
+    });
+  }
+
+  /* ---------------- app shell ---------------- */
+
+  function enterApp() {
+    state.records = {};
+    state.ranking = {};
+    state.tab = 'stats';
+    state.statsFilter = 'all';
+    state.statsSub = 'partners';
+    state.listFilter = 'all';
+    state.profileMenuOpen = false;
+    state.admin = { sub: 'pending', users: [], viewId: null, filter: 'all', subView: 'partners', records: null };
+    state.staff = { sub: 'pending', users: [] };
+    avatarCache = {};
+    closeRankSheet();
+    closeDetail();
+    showScreen('app');
+    $('#who').textContent = state.me.name + (isDevMode() ? ' · 개발자' : isStaffMode() ? ' · 운영진' : '');
+    buildNav();
+    resetForm();
+    if (!state.pollTimer) state.pollTimer = setInterval(pollRefresh, 12000);
+    return refreshMembers().catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return null; }
+      toast(e.message);
+      return null;
+    }).then(function () {
+      if (state.me) return switchTab('stats');
+      return null;
+    });
+  }
+
+  function buildNav() {
+    var inner = $('#nav-inner');
+    clear(inner);
+    var tabs = [
+      { id: 'stats', label: '내 전적', icon: 'chart-bar' },
+      { id: 'record', label: '기록 입력', icon: 'plus' },
+      { id: 'list', label: '경기 목록', icon: 'list' }
+    ];
+    if (isDevMode()) tabs.push({ id: 'admin', label: '관리', icon: 'settings' });
+    else if (isStaffMode()) tabs.push({ id: 'staff', label: '운영', icon: 'user' });
+    tabs.forEach(function (t) {
+      var b = el('button', 'nav-btn' + (state.tab === t.id ? ' on' : ''));
+      b.type = 'button';
+      b.dataset.tab = t.id;
+      b.appendChild(glyph(t.icon, 22));
+      b.appendChild(span('nav-label', t.label));
+      b.addEventListener('click', function () { switchTab(t.id); });
+      inner.appendChild(b);
+    });
+  }
+
+  function switchTab(tab) {
+    if (tab === 'admin' && !isDevMode()) tab = 'stats';
+    if (tab === 'staff' && !isStaffMode()) tab = 'stats';
+    closeDetail();
+    state.tab = tab;
+    state.profileMenuOpen = false;
+    $$('#nav-inner .nav-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+    $$('#screen-app .tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + tab; });
+    if (tab === 'stats') return loadAndRenderStats();
+    if (tab === 'record') {
+      if (!$('#f-date').value) $('#f-date').value = todayStr();
+      return Promise.resolve();
+    }
+    if (tab === 'list') return loadAndRenderList();
+    if (tab === 'admin') return refreshAdmin();
+    if (tab === 'staff') return refreshStaff();
+    return Promise.resolve();
+  }
+
+  function refreshMembers() {
+    return api('members').then(function (r) {
+      state.users = r.members || [];
+      fillAllPickers();
+    });
+  }
+
+  function invalidateData() {
+    state.records = {};
+    state.ranking = {};
+    state.admin.records = null;
+    state.staff.users = [];
+  }
+
+  function warmData() {
+    // 활성 탭과 무관하게 전적·랭킹을 즉시 재조회 (렌더는 활성 탭만)
+    return Promise.all([loadAndRenderStats(), loadAndRenderList()]).catch(function () {});
+  }
+
+  /* ---------------- pickers (가입 회원 라이브 검색 + 지인 직접 입력) ---------------- */
+
+  var PICKERS = {};
+
+  function memberSuggestions(query, excludeIds) {
+    var q = String(query || "").trim().toLowerCase();
+    var meId = state.me ? state.me.id : null;
+    var ex = excludeIds || {};
+    return (state.users || []).filter(function (u) {
+      if (u.id === meId || ex[u.id]) return false;
+      if (!q) return true;
+      return String(u.name).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function makeMemberSearch(host, opts) {
+    opts = opts || {};
+    var input = el('input', 'input person-search');
+    input.type = 'text';
+    input.maxLength = 20;
+    input.placeholder = opts.placeholder || '이름 검색 (가입 회원)';
+    input.autocomplete = 'off';
+    input.setAttribute('autocapitalize', 'none');
+    input.spellcheck = false;
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-autocomplete', 'list');
+    if (opts.id) input.id = opts.id;
+    var picked = el('div', 'picked');
+    picked.hidden = true;
+    var list = el('div', 'suggest');
+    list.hidden = true;
+    host.appendChild(input);
+    host.appendChild(picked);
+    host.appendChild(list);
+
+    var ctl = { input: input, picked: picked, list: list, selected: null, onChange: null };
+
+    function excludeMap() {
+      var map = {};
+      if (opts.exclude) {
+        (opts.exclude() || []).forEach(function (id) { map[id] = true; });
+      }
+      return map;
+    }
+
+    function close() {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+    }
+
+    function renderPicked() {
+      clear(picked);
+      if (!ctl.selected) {
+        picked.hidden = true;
+      } else {
+        picked.hidden = false;
+        var isUser = !!ctl.selected.user_id;
+        picked.appendChild(el('span', 'picked-label', isUser ? ('선택됨 · ' + ctl.selected.name) : ('지인 직접 입력 · ' + ctl.selected.name)));
+        picked.appendChild(el('span', 'tag ' + (isUser ? 'win' : 'warn'), isUser ? '가입 회원' : '미가입 지인'));
+        var x = el('button', 'picked-clear', '×');
+        x.type = 'button';
+        x.setAttribute('aria-label', '선택 해제');
+        x.addEventListener('click', function () {
+          ctl.selected = null;
+          input.value = '';
+          renderPicked();
+          input.focus();
+        });
+        picked.appendChild(x);
+      }
+      if (ctl.onChange) ctl.onChange(ctl.selected);
+    }
+
+    function open() {
+      if (ctl.selected) return;
+      var q = input.value.trim();
+      var matches = memberSuggestions(q, excludeMap());
+      var shown = matches.slice(0, q ? 12 : 8);
+      clear(list);
+      shown.forEach(function (u) {
+        var it = el('button', 'suggest-item');
+        it.type = 'button';
+        it.appendChild(el('span', 'suggest-avatar', initialOf(u.name)));
+        it.appendChild(el('span', 'suggest-name', u.name));
+        it.appendChild(el('span', 'tag win', '가입 회원'));
+        var choose = function (ev) { if (ev) ev.preventDefault(); ctl.pickUser(u); };
+        it.addEventListener('pointerdown', choose);
+        it.addEventListener('click', choose);
+        list.appendChild(it);
+      });
+      if (q && opts.allowGuest !== false) {
+        var g = el('button', 'suggest-item suggest-guest');
+        g.type = 'button';
+        g.appendChild(el('span', 'suggest-avatar is-guest', initialOf(q)));
+        g.appendChild(el('span', 'suggest-name', '"' + q + '"'));
+        g.appendChild(el('span', 'tag warn', '지인으로 직접 입력'));
+        var chooseG = function (ev) { if (ev) ev.preventDefault(); ctl.pickGuest(q); };
+        g.addEventListener('pointerdown', chooseG);
+        g.addEventListener('click', chooseG);
+        list.appendChild(g);
+      }
+      if (!list.firstChild) {
+        list.appendChild(el('div', 'suggest-empty', '검색 결과가 없어요. 가입한 회원 이름을 확인해 주세요.'));
+      } else if (!q && matches.length > shown.length) {
+        list.appendChild(el('div', 'suggest-empty', '이름을 입력하면 더 빨리 찾을 수 있어요.'));
+      }
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    ctl.pickUser = function (u) {
+      ctl.selected = { user_id: u.id, name: u.name };
+      input.value = u.name;
+      close();
+      renderPicked();
+    };
+    ctl.pickGuest = function (name) {
+      var n = String(name || '').trim();
+      if (!n) return;
+      ctl.selected = { name: n };
+      input.value = n;
+      close();
+      renderPicked();
+    };
+    ctl.clear = function () {
+      ctl.selected = null;
+      input.value = '';
+      close();
+      renderPicked();
+    };
+    ctl.fill = function (value, guestName) {
+      close();
+      ctl.selected = null;
+      input.value = '';
+      if (!value) {
+        if (guestName) { ctl.selected = { name: guestName }; input.value = guestName; }
+        renderPicked();
+        return;
+      }
+      if (value === 'guest') {
+        if (guestName) { ctl.selected = { name: guestName }; input.value = guestName; }
+      } else if (String(value).indexOf('u:') === 0) {
+        var uid = Number(String(value).slice(2));
+        var u = null;
+        (state.users || []).forEach(function (x) { if (x.id === uid) u = x; });
+        if (u) { ctl.selected = { user_id: u.id, name: u.name }; input.value = u.name; }
+        else if (guestName) { ctl.selected = { name: guestName }; input.value = guestName; }
+      } else {
+        var byName = null;
+        (state.users || []).forEach(function (x) { if (x.name === value) byName = x; });
+        if (byName) { ctl.selected = { user_id: byName.id, name: byName.name }; input.value = byName.name; }
+        else { ctl.selected = { name: value }; input.value = value; }
+      }
+      renderPicked();
+    };
+    ctl.refresh = function () {
+      if (!ctl.selected || !ctl.selected.user_id) return;
+      var u = null;
+      (state.users || []).forEach(function (x) { if (x.id === ctl.selected.user_id) u = x; });
+      if (u && u.name !== ctl.selected.name) {
+        ctl.selected.name = u.name;
+        input.value = u.name;
+        renderPicked();
+      }
+    };
+
+    input.addEventListener('focus', open);
+    input.addEventListener('input', function () {
+      ctl.selected = null;
+      renderPicked();
+      open();
+    });
+    input.addEventListener('blur', function () {
+      setTimeout(function () { if (document.activeElement !== input) close(); }, 180);
+    });
+    input.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+    return ctl;
+  }
+
+  function buildPickers() {
+    PICKER_SLOTS.forEach(function (slot) {
+      var host = $('#picker-' + slot);
+      if (!host) return;
+      clear(host);
+      PICKERS[slot] = makeMemberSearch(host, {
+        id: 'search-' + slot,
+        placeholder: '이름 검색 (가입 회원) · 지인이면 이름을 그대로 입력',
+        exclude: function () {
+          var ids = [];
+          PICKER_SLOTS.forEach(function (s) {
+            if (s === slot) return;
+            var p = PICKERS[s];
+            if (p && p.selected && p.selected.user_id) ids.push(p.selected.user_id);
+          });
+          return ids;
+        }
+      });
+    });
+  }
+
+  function fillPicker(slot, value, guestName) {
+    var p = PICKERS[slot];
+    if (!p) return;
+    p.fill(value, guestName);
+  }
+
+  function clearPicker(slot) {
+    var p = PICKERS[slot];
+    if (p) p.clear();
+  }
+
+  function fillAllPickers() {
+    PICKER_SLOTS.forEach(function (slot) {
+      var p = PICKERS[slot];
+      if (p) p.refresh();
+    });
+  }
+
+  /* ---------------- record form ---------------- */
+
+  function judgeScore(score) {
+    var re = /(\d+)\s*[:：-]\s*(\d+)/g;
+    var w = 0, l = 0, m;
+    while ((m = re.exec(score)) !== null) {
+      var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+      if (a > b) w += 1; else if (a < b) l += 1;
+    }
+    if (w + l === 0 || w === l) return null;
+    return w > l ? 'win' : 'loss';
+  }
+
+  function setFormType(type) {
+    state.form.type = type;
+    $$('#f-type button').forEach(function (b) { b.classList.toggle('on', b.dataset.type === type); });
+    $('#slots-singles').hidden = type !== 'singles';
+    $('#slots-doubles').hidden = type !== 'doubles';
+  }
+
+  function updateResultUI() {
+    $$('#f-result button').forEach(function (b) { b.classList.toggle('on', b.dataset.result === state.form.result); });
+  }
+
+  function setHint(text) { $('#f-result-hint').textContent = text; }
+
+  function resetForm(keepDateType) {
+    state.form.editingId = null;
+    state.form.result = null;
+    $('#edit-banner').hidden = true;
+    if (!keepDateType) {
+      $('#f-date').value = todayStr();
+      setFormType('doubles');
+    } else {
+      setFormType(state.form.type);
+    }
+    $('#f-score').value = '';
+    $('#f-court').value = '';
+    $('#f-memo').value = '';
+    PICKER_SLOTS.forEach(clearPicker);
+    state.form.result = null;
+    updateResultUI();
+    setHint('스코어를 입력하면 자동으로 판정돼요.');
+    $('#f-submit').textContent = '경기 저장';
+    setMsg('#f-msg', '', false);
+  }
+
+  function onScoreInput() {
+    var val = $('#f-score').value;
+    var j = judgeScore(val);
+    if (j) {
+      state.form.result = j;
+      updateResultUI();
+      setHint('스코어 기준으로 ' + (j === 'win' ? '승' : '패') + '으로 판정했어요. 다르면 직접 선택하세요.');
+    } else if (!val.trim()) {
+      setHint('스코어를 입력하면 자동으로 판정돼요.');
+    } else {
+      setHint('스코어만으로 승패를 가리기 어려워요. 승/패를 직접 선택해 주세요.');
+    }
+  }
+
+  function readPerson(slot, label) {
+    var p = PICKERS[slot];
+    if (!p || !p.selected) {
+      var typed = p ? p.input.value.trim() : '';
+      if (typed) {
+        throw new Error(label + ': 목록에서 회원을 탭하거나 "' + typed + '" 지인으로 직접 입력을 눌러 주세요.');
+      }
+      throw new Error(label + '을(를) 선택해 주세요.');
+    }
+    if (p.selected.user_id) return { user_id: p.selected.user_id };
+    var n = String(p.selected.name || '').trim();
+    if (!n) throw new Error(label + ' 이름을 입력해 주세요.');
+    return { name: n };
+  }
+
+  function collectPayload() {
+    var type = state.form.type;
+    var date = $('#f-date').value;
+    if (!date) throw new Error('경기 날짜를 선택해 주세요.');
+    if (!state.form.result) throw new Error('승/패 결과를 선택해 주세요.');
+    var partner = null;
+    var opponents;
+    if (type === 'singles') {
+      opponents = [readPerson('single', '상대')];
+    } else {
+      partner = readPerson('partner', '파트너');
+      opponents = [readPerson('opp1', '상대 1'), readPerson('opp2', '상대 2')];
+    }
+    var people = (partner ? [partner] : []).concat(opponents);
+    var ids = {};
+    var names = {};
+    if (state.me) names[String(state.me.name).trim().toLowerCase()] = true;
+    state.users.forEach(function (u) { names[String(u.name).trim().toLowerCase()] = true; });
+    var guestNames = {};
+    people.forEach(function (p) {
+      if (p.user_id !== undefined) {
+        if (ids[p.user_id]) throw new Error('같은 사람을 두 번 선택할 수 없어요.');
+        ids[p.user_id] = true;
+      } else {
+        var k = p.name.trim().toLowerCase();
+        if (guestNames[k] || (state.me && k === String(state.me.name).trim().toLowerCase())) {
+          throw new Error('같은 이름의 참가자가 두 번 들어갔어요.');
+        }
+        guestNames[k] = true;
+      }
+    });
+    return {
+      played_on: date,
+      match_type: type,
+      partner: partner,
+      opponents: opponents,
+      result: state.form.result,
+      score: $('#f-score').value.trim(),
+      court: $('#f-court').value.trim(),
+      memo: $('#f-memo').value.trim()
+    };
+  }
+
+  function onSubmitMatch(ev) {
+    ev.preventDefault();
+    var payload;
+    try { payload = collectPayload(); }
+    catch (err) { setMsg('#f-msg', err.message, true); return; }
+    var btn = $('#f-submit');
+    var editingId = state.form.editingId;
+    btn.disabled = true;
+    btn.textContent = '저장 중…';
+    setMsg('#f-msg', '', false);
+    var req = editingId
+      ? api('matches/' + editingId, { method: 'PUT', body: payload })
+      : api('matches', { method: 'POST', body: payload });
+    req.then(function () {
+      toast(editingId ? '수정했어요.' : '저장했어요.');
+      invalidateData();
+      warmData();
+      if (editingId) {
+        resetForm();
+        return switchTab('list');
+      }
+      resetForm(true);
+      return null;
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      setMsg('#f-msg', e.message, true);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = state.form.editingId ? '수정 저장' : '경기 저장';
+    });
+  }
+
+  function startEdit(m) {
+    state.form.editingId = m.id;
+    $('#f-date').value = m.played_on;
+    setFormType(m.match_type);
+    function setPerson(slot, ref) {
+      if (!ref) { clearPicker(slot); return; }
+      if (ref.uid) fillPicker(slot, 'u:' + ref.uid, ref.name || '');
+      else fillPicker(slot, 'guest', ref.name || '');
+    }
+    if (m.match_type === 'singles') {
+      setPerson('single', (m.opponent_refs && m.opponent_refs[0]) || null);
+      setPerson('partner', null);
+      setPerson('opp1', null);
+      setPerson('opp2', null);
+    } else {
+      setPerson('partner', m.partner_ref || null);
+      setPerson('opp1', (m.opponent_refs && m.opponent_refs[0]) || null);
+      setPerson('opp2', (m.opponent_refs && m.opponent_refs[1]) || null);
+      setPerson('single', null);
+    }
+    $('#f-score').value = m.score || '';
+    $('#f-court').value = m.court || '';
+    $('#f-memo').value = m.memo || '';
+    state.form.result = m.result;
+    updateResultUI();
+    var j = judgeScore(m.score || '');
+    setHint(j ? '스코어 기준으로 판정된 결과예요. 다르면 직접 선택하세요.' : '승/패 결과를 직접 선택했어요.');
+    $('#edit-banner').hidden = false;
+    $('#f-submit').textContent = '수정 저장';
+    setMsg('#f-msg', '', false);
+    switchTab('record');
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- records views ---------------- */
+
+  function tappableStatRow(item, opts) {
+    opts = opts || {};
+    var row = el('button', 'row row-btn');
+    row.type = 'button';
+    if (opts.rank !== undefined) row.appendChild(span('rank-no', String(opts.rank)));
+    var main = span('row-main');
+    var nameLine = span('row-name', item.name);
+    if (!item.is_user) nameLine.appendChild(el('span', 'mini-tag', '지인'));
+    main.appendChild(nameLine);
+    main.appendChild(span('row-sub', item.matches + '전 · 최근 ' + (item.last_played || '—')));
+    row.appendChild(main);
+    var right = span('row-right');
+    right.appendChild(span('row-rate', fmtRate(item.win_rate)));
+    right.appendChild(span('row-wl', item.wins + '승 ' + item.losses + '패'));
+    row.appendChild(right);
+    var chev = glyph('chevron-right', 18);
+    chev.classList.add('row-chev');
+    row.appendChild(chev);
+    row.addEventListener('click', function () { if (opts.onTap) opts.onTap(); });
+    return row;
+  }
+
+  function buildSummary(s) {
+    var card = el('div', 'card summary');
+    var row = el('div', 'sum-row');
+    var left = el('div', 'sum-left');
+    var big = el('div', 'sum-big');
+    if (s.total === 0 || s.win_rate === null || s.win_rate === undefined) {
+      big.appendChild(span('', '—'));
+    } else {
+      big.appendChild(span('', Number.isInteger(s.win_rate) ? String(s.win_rate) : Number(s.win_rate).toFixed(1)));
+      big.appendChild(span('unit', '%'));
+    }
+    left.appendChild(big);
+    left.appendChild(el('div', 'sum-cap', '승률'));
+    row.appendChild(left);
+    var right = el('div', 'sum-right');
+    var tot = el('div', 'sum-total');
+    tot.appendChild(span('sum-total-num', String(s.total)));
+    tot.appendChild(span('unit-sm', '전'));
+    right.appendChild(tot);
+    var wl = el('div', 'sum-wl');
+    wl.appendChild(span('w', s.wins + '승'));
+    wl.appendChild(span('l', s.losses + '패'));
+    right.appendChild(wl);
+    row.appendChild(right);
+    card.appendChild(row);
+    if (s.total > 0) {
+      var bar = el('div', 'bar');
+      var fill = el('div', 'bar-fill');
+      fill.style.width = Math.round(s.wins * 100 / s.total) + '%';
+      bar.appendChild(fill);
+      card.appendChild(bar);
+    }
+    return card;
+  }
+
+  function hlTile(label, h, mode, opponents, userId) {
+    var tile = el('button', 'hl');
+    tile.type = 'button';
+    tile.setAttribute('aria-label', label + ' Top 5 보기');
+    var top = span('hl-top');
+    top.appendChild(span('hl-label', label));
+    var chev = glyph('chevron-right', 14);
+    chev.classList.add('hl-chev');
+    top.appendChild(chev);
+    tile.appendChild(top);
+    if (!h) {
+      tile.appendChild(el('div', 'hl-name', '—'));
+      tile.appendChild(el('div', 'hl-sub', '상대 없음'));
+    } else {
+      tile.appendChild(el('div', 'hl-name', h.names.join(', ')));
+      var sub = h.matches + '전';
+      if (mode !== 'most') sub += ' · ' + fmtRate(h.win_rate);
+      if (h.names.length > 1) sub += ' · 동률';
+      tile.appendChild(el('div', 'hl-sub', sub));
+    }
+    tile.addEventListener('click', function () {
+      openDetail(makeHighlightSheet(mode, opponents || [], userId));
+    });
+    return tile;
+  }
+
+  function buildHighlights(hl, opponents, userId) {
+    var card = el('div', 'card hl-card');
+    card.appendChild(hlTile('제일 많이 만난 사람', hl.most_met, 'most', opponents, userId));
+    card.appendChild(hlTile('제일 승률 좋은 사람', hl.best_rate, 'best', opponents, userId));
+    card.appendChild(hlTile('제일 승률 낮은 사람', hl.worst_rate, 'worst', opponents, userId));
+    return card;
+  }
+
+  function showConfirm(actionsEl, o) {
+    clear(actionsEl);
+    actionsEl.classList.add('confirm');
+    actionsEl.appendChild(el('div', 'confirm-text', o.text));
+    var row = el('div', 'confirm-row');
+    var label = o.confirmLabel || '삭제';
+    var cancel = button('취소', 'btn-fill btn-sm', function () { if (o.onCancel) o.onCancel(); });
+    var ok = button(label, 'btn-danger btn-sm', function () {
+      ok.disabled = true;
+      cancel.disabled = true;
+      ok.textContent = '처리 중…';
+      Promise.resolve().then(function () { return o.onConfirm(); }).catch(function (e) {
+        if (e && e.status === 401) { handleAuthLost(); return; }
+        toast((e && e.message) || '처리하지 못했어요.');
+        if (o.onCancel) o.onCancel();
+      }).then(function () {
+        ok.disabled = false;
+        ok.textContent = label;
+      });
+    });
+    row.appendChild(cancel);
+    row.appendChild(ok);
+    actionsEl.appendChild(row);
+  }
+
+  function buildDetailedMatchCard(m, opts) {
+    opts = opts || {};
+    var card = el('div', 'card match detail-match');
+    var head = el('div', 'm-head');
+    head.appendChild(el('div', 'm-date', fmtDate(m.played_on)));
+    var tags = el('div', 'm-tags');
+    tags.appendChild(el('span', 'tag', m.match_type === 'doubles' ? '복식' : '단식'));
+    tags.appendChild(el('span', 'tag ' + (m.result === 'win' ? 'win' : 'lose'), m.result === 'win' ? '승' : '패'));
+    head.appendChild(tags);
+    card.appendChild(head);
+    if (m.score) card.appendChild(el('div', 'm-score', m.score));
+    else card.appendChild(el('div', 'm-noscore', '스코어 기록 없음'));
+    var parts = [];
+    if (m.partners && m.partners.length) parts.push('파트너 ' + m.partners.join(', '));
+    parts.push('상대 ' + m.opponents.join(', '));
+    card.appendChild(el('div', 'm-people', parts.join(' · ')));
+    if (m.court) card.appendChild(el('div', 'm-detail-line', '코트 · ' + m.court));
+    if (m.memo) card.appendChild(el('div', 'm-detail-line', '메모 · ' + m.memo));
+    if (!opts.admin && !m.editable) card.appendChild(el('div', 'm-by', m.created_by_name + ' 님이 등록'));
+    return card;
+  }
+
+  function buildMatchSheet(m, opts) {
+    return {
+      title: '경기 상세',
+      render: function (body) {
+        body.appendChild(buildDetailedMatchCard(m, { admin: opts.admin }));
+        var actions = el('div', 'm-actions sheet-actions');
+        if (!opts.admin && m.editable) {
+          actions.appendChild(button('수정', 'btn-fill btn-sm', function () {
+            closeDetail();
+            if (opts.onEdit) opts.onEdit(m);
+          }));
+          actions.appendChild(button('삭제', 'btn-fill btn-sm btn-text-danger', function () {
+            showConfirm(actions, {
+              text: '이 경기를 삭제할까요?',
+              confirmLabel: '삭제',
+              onConfirm: function () {
+                return Promise.resolve(opts.onDelete(m)).then(function () { closeDetail(); });
+              },
+              onCancel: function () { renderDetailSheet(); }
+            });
+          }));
+        } else if (opts.admin && m.deletable) {
+          actions.appendChild(button('삭제', 'btn-fill btn-sm btn-text-danger', function () {
+            showConfirm(actions, {
+              text: '이 경기를 삭제할까요?',
+              confirmLabel: '삭제',
+              onConfirm: function () {
+                return Promise.resolve(opts.onDelete(m)).then(function () { closeDetail(); });
+              },
+              onCancel: function () { renderDetailSheet(); }
+            });
+          }));
+        } else {
+          actions.appendChild(span('m-note', '등록한 사람만 수정·삭제할 수 있어요.'));
+        }
+        body.appendChild(actions);
+      }
+    };
+  }
+
+  function buildMatchCard(m, opts) {
+    var card = el('div', 'card match');
+    var mainBtn = el('button', 'match-main');
+    mainBtn.type = 'button';
+    mainBtn.setAttribute('aria-label', '경기 상세 보기');
+    var head = span('m-head');
+    head.appendChild(span('m-date', fmtDate(m.played_on)));
+    var tags = span('m-tags');
+    tags.appendChild(span('tag', m.match_type === 'doubles' ? '복식' : '단식'));
+    tags.appendChild(span('tag ' + (m.result === 'win' ? 'win' : 'lose'), m.result === 'win' ? '승' : '패'));
+    head.appendChild(tags);
+    mainBtn.appendChild(head);
+    var parts = [];
+    if (m.partners && m.partners.length) parts.push('파트너 ' + m.partners.join(', '));
+    parts.push('상대 ' + m.opponents.join(', '));
+    mainBtn.appendChild(span('m-people', parts.join(' · ')));
+    if (!opts.admin && !m.editable) mainBtn.appendChild(span('m-by', m.created_by_name + ' 님이 등록'));
+    var chev = glyph('chevron-right', 18);
+    chev.classList.add('m-chev');
+    mainBtn.appendChild(chev);
+    mainBtn.addEventListener('click', function () {
+      openDetail(buildMatchSheet(m, opts));
+    });
+    card.appendChild(mainBtn);
+
+    var actions = el('div', 'm-actions');
+    if (opts.admin) {
+      if (m.deletable) {
+        actions.appendChild(button('삭제', 'btn-fill btn-sm btn-text-danger', function () {
+          showConfirm(actions, {
+            text: '이 경기를 삭제할까요?',
+            confirmLabel: '삭제',
+            onConfirm: function () { return opts.onDelete(m); },
+            onCancel: opts.onCancel
+          });
+        }));
+      }
+    } else if (m.editable) {
+      actions.appendChild(button('수정', 'btn-fill btn-sm', function () { opts.onEdit(m); }));
+      actions.appendChild(button('삭제', 'btn-fill btn-sm btn-text-danger', function () {
+        showConfirm(actions, {
+          text: '이 경기를 삭제할까요?',
+          confirmLabel: '삭제',
+          onConfirm: function () { return opts.onDelete(m); },
+          onCancel: opts.onCancel
+        });
+      }));
+    }
+    if (actions.childNodes.length) card.appendChild(actions);
+    return card;
+  }
+
+  function crownIcon(rank) {
+    var palette = {
+      1: { fill: '#E9B624', stroke: '#A5760A', label: '1위 금관' },
+      2: { fill: '#C7CDD6', stroke: '#7C8591', label: '2위 은관' },
+      3: { fill: '#CE8046', stroke: '#8F5427', label: '3위 동관' }
+    };
+    var p = palette[rank];
+    if (!p) return null;
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'crown');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', p.label);
+    function add(tag, attrs) {
+      var n = document.createElementNS(SVG_NS, tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      svg.appendChild(n);
+    }
+    add('path', { d: 'M4 17.5 L2.6 7.5 L7.6 11 L12 4.6 L16.4 11 L21.4 7.5 L20 17.5 Z', fill: p.fill, stroke: p.stroke, 'stroke-width': '1.2', 'stroke-linejoin': 'round' });
+    add('circle', { cx: '12', cy: '4.2', r: '1.6', fill: p.fill, stroke: p.stroke, 'stroke-width': '1' });
+    add('circle', { cx: '2.6', cy: '7', r: '1.4', fill: p.fill, stroke: p.stroke, 'stroke-width': '1' });
+    add('circle', { cx: '21.4', cy: '7', r: '1.4', fill: p.fill, stroke: p.stroke, 'stroke-width': '1' });
+    add('rect', { x: '4', y: '18.2', width: '16', height: '2.6', rx: '1.3', fill: p.stroke });
+    return svg;
+  }
+
+  function rankColumn(rank) {
+    if (rank >= 1 && rank <= 3) {
+      var col = span('rank-no has-crown');
+      var crown = crownIcon(rank);
+      if (crown) col.appendChild(crown);
+      return col;
+    }
+    return span('rank-no', String(rank));
+  }
+
+  function rankRowCompact(e) {
+    var row = span('rank-row' + (e.is_me ? ' me' : ''));
+    row.appendChild(rankColumn(e.rank));
+    row.appendChild(makeAvatar(e, 'avatar-sm'));
+    var mid = span('rank-mid');
+    var nm = span('rank-name', e.name);
+    if (e.is_me) nm.appendChild(el('span', 'mini-tag me-tag', '나'));
+    mid.appendChild(nm);
+    mid.appendChild(span('rank-sub', e.matches ? (e.wins + '승 ' + e.losses + '패') : '경기 없음'));
+    row.appendChild(mid);
+    var pts = span('rank-pts');
+    pts.appendChild(document.createTextNode(String(e.points)));
+    pts.appendChild(span('unit-sm', '점'));
+    row.appendChild(pts);
+    return row;
+  }
+
+  function rankRowFull(e) {
+    var row = el('div', 'rank-row' + (e.is_me ? ' me' : ''));
+    row.appendChild(rankColumn(e.rank));
+    row.appendChild(makeAvatar(e, 'avatar-sm'));
+    var mid = el('div', 'rank-mid');
+    var nm = el('div', 'rank-name', e.name);
+    if (e.is_me) nm.appendChild(el('span', 'mini-tag me-tag', '나'));
+    mid.appendChild(nm);
+    mid.appendChild(el('div', 'rank-sub', e.matches
+      ? (e.matches + '전 · ' + e.wins + '승 ' + e.losses + '패 · 승률 ' + fmtRate(e.win_rate))
+      : '아직 경기 없음'));
+    row.appendChild(mid);
+    var pts = el('div', 'rank-pts');
+    pts.appendChild(document.createTextNode(String(e.points)));
+    pts.appendChild(span('unit-sm', '점'));
+    row.appendChild(pts);
+    return row;
+  }
+
+  function buildRankingCard(ranking) {
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'rank-card';
+    card.setAttribute('aria-label', '전체 랭킹 보기');
+    card.addEventListener('click', openRankSheet);
+
+    var head = span('rank-head');
+    head.appendChild(span('rank-title', '다운더라인 랭킹'));
+    var more = span('rank-more', '전체');
+    more.appendChild(glyph('chevron-right', 16));
+    head.appendChild(more);
+    card.appendChild(head);
+    card.appendChild(span('rank-sub-title', 'Top 5 · 승리 +3점 · 패배 +1점'));
+
+    if (!ranking) {
+      card.appendChild(span('rank-loading', '랭킹을 불러오는 중…'));
+      return card;
+    }
+    var top = ranking.top5 || [];
+    if (!top.length) {
+      card.appendChild(span('rank-loading', '아직 랭킹에 오른 회원이 없어요.'));
+      return card;
+    }
+    var rows = span('rank-rows');
+    top.forEach(function (e) { rows.appendChild(rankRowCompact(e)); });
+    card.appendChild(rows);
+    if (ranking.me) {
+      var foot = span('rank-foot');
+      foot.appendChild(document.createTextNode('내 순위 '));
+      foot.appendChild(el('b', '', ranking.me.rank + '위'));
+      foot.appendChild(document.createTextNode(' · ' + ranking.me.points + '점'));
+      card.appendChild(foot);
+    }
+    return card;
+  }
+
+  function renderRecordsView(root, data, opts) {
+    clear(root);
+    if (opts.heading) root.appendChild(el('div', 'sec-title', opts.heading));
+    if (opts.subHeading) root.appendChild(el('div', 'sec-sub', opts.subHeading));
+    if (opts.beforeContent) {
+      var topNode = opts.beforeContent();
+      if (topNode) root.appendChild(topNode);
+    }
+
+    var chips = el('div', 'chips');
+    [['all', '전체'], ['doubles', '복식'], ['singles', '단식']].forEach(function (pair) {
+      chips.appendChild(button(pair[1], 'chip' + (opts.filter === pair[0] ? ' on' : ''), function () { opts.onFilter(pair[0]); }));
+    });
+    root.appendChild(chips);
+
+    root.appendChild(buildSummary(data.summary));
+
+    if (opts.afterSummary) {
+      var extra = opts.afterSummary();
+      if (extra) root.appendChild(extra);
+    }
+
+    root.appendChild(el('div', 'sec-title', '상대전적 하이라이트'));
+    root.appendChild(buildHighlights(data.highlights, data.opponents, data.user.id));
+
+    var subChips = el('div', 'chips sub-chips');
+    [['partners', '파트너별 전적'], ['opponents', '상대별 전적']].forEach(function (pair) {
+      subChips.appendChild(button(pair[1], 'chip chip-sm' + (opts.sub === pair[0] ? ' on' : ''), function () { opts.onSub(pair[0]); }));
+    });
+    root.appendChild(subChips);
+
+    var listCard = el('div', 'card list-card');
+    var entries = opts.sub === 'opponents' ? data.opponents : data.partners;
+    var listRole = opts.sub === 'opponents' ? 'opponent' : 'partner';
+    var userId = data.user.id;
+    if (!entries.length) {
+      var msg;
+      if (opts.sub === 'partners') {
+        msg = data.filter === 'singles'
+          ? '단식 경기에는 파트너가 없어요. 복식 경기를 기록하면 파트너별 전적이 보여요.'
+          : '아직 복식 경기가 없어요. 복식 경기를 기록하면 파트너별 전적이 보여요.';
+      } else {
+        msg = '아직 만난 상대가 없어요. 경기를 기록하면 상대별 전적이 보여요.';
+      }
+      listCard.appendChild(el('div', 'empty', msg));
+    } else {
+      entries.slice(0, 5).forEach(function (item) {
+        listCard.appendChild(tappableStatRow(item, {
+          onTap: function () {
+            pushDetail(makeTargetSheet({ role: listRole, key: item.key, name: item.name, userId: userId }));
+          }
+        }));
+      });
+      if (entries.length > 5) {
+        listCard.appendChild(button(
+          (opts.sub === 'partners' ? '전체 파트너 보기' : '전체 상대 보기') + ' (' + entries.length + '명)',
+          'btn-fill btn-sm list-more',
+          function () { openDetail(makeFullListSheet(opts.sub, entries, userId)); }
+        ));
+      }
+    }
+    root.appendChild(listCard);
+
+    if (opts.withMatches) {
+      root.appendChild(el('div', 'sec-title', '경기 목록 (' + data.matches.length + ')'));
+      if (!data.matches.length) {
+        var c = el('div', 'card list-card');
+        c.appendChild(el('div', 'empty', '기록된 경기가 없어요.'));
+        root.appendChild(c);
+      } else {
+        data.matches.forEach(function (m) {
+          root.appendChild(buildMatchCard(m, { admin: true, onDelete: opts.onDelete, onCancel: opts.onCancel }));
+        });
+      }
+    }
+  }
+
+  /* ---------------- stats tab ---------------- */
+
+  function renderStats() {
+    var root = $('#stats-root');
+    var f = state.statsFilter;
+    var data = state.records[f];
+    if (!data) return;
+    renderRecordsView(root, data, {
+      filter: f,
+      sub: state.statsSub,
+      withMatches: false,
+      admin: false,
+      beforeContent: function () { return buildProfileBlock(); },
+      afterSummary: function () { return buildRankingCard(state.ranking[f] || null); },
+      onFilter: function (val) { setStatsFilter(val); },
+      onSub: function (val) { state.statsSub = val; renderStats(); }
+    });
+  }
+
+  function loadAndRenderStats() {
+    var f = state.statsFilter;
+    if (state.records[f]) renderStats();
+    return api('records?type=' + f).then(function (data) {
+      state.records[f] = data;
+      return api('ranking?type=' + f).then(function (rank) {
+        state.ranking[f] = rank;
+      }, function (e) {
+        if (e.status === 401) throw e;
+      });
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      if (!state.records[f]) {
+        var root = $('#stats-root');
+        clear(root);
+        var c = el('div', 'card');
+        c.appendChild(el('div', 'empty', e.message || '전적을 불러오지 못했어요.'));
+        root.appendChild(c);
+      }
+    }).then(function () {
+      if (state.tab === 'stats' && state.statsFilter === f && state.records[f]) renderStats();
+    });
+  }
+
+  function setStatsFilter(val) {
+    if (state.statsFilter === val) return;
+    state.statsFilter = val;
+    if (val === 'singles') state.statsSub = 'opponents';
+    if (state.tab === 'stats' && state.records[val]) renderStats();
+    if (isSheetOpen()) renderRankSheet();
+    loadAndRenderStats().then(function () { if (isSheetOpen()) renderRankSheet(); });
+  }
+
+  /* ---------------- ranking sheet ---------------- */
+
+  function isSheetOpen() { return !$('#rank-sheet').hidden; }
+
+  function openRankSheet() {
+    $('#rank-sheet').hidden = false;
+    syncSheetOpenClass();
+    renderRankSheet();
+    // 열 때마다 최신 랭킹을 다시 불러와 반영
+    loadAndRenderStats().then(function () { if (isSheetOpen()) renderRankSheet(); });
+  }
+
+  function pollRefresh() {
+    if (!state.me || document.hidden) return;
+    if (!(state.tab === 'stats' || isSheetOpen())) return;
+    if (state.polling) return;
+    state.polling = true;
+    loadAndRenderStats().then(function () {
+      if (isSheetOpen()) renderRankSheet();
+    }).catch(function () {}).then(function () { state.polling = false; });
+  }
+
+  function closeRankSheet() {
+    $('#rank-sheet').hidden = true;
+    syncSheetOpenClass();
+  }
+
+  function renderRankSheet() {
+    var f = state.statsFilter;
+    var chips = $('#rank-sheet-chips');
+    clear(chips);
+    [['all', '전체'], ['doubles', '복식'], ['singles', '단식']].forEach(function (pair) {
+      chips.appendChild(button(pair[1], 'chip' + (f === pair[0] ? ' on' : ''), function () { setStatsFilter(pair[0]); }));
+    });
+    var meBox = $('#rank-sheet-me');
+    var listBox = $('#rank-sheet-list');
+    clear(meBox);
+    clear(listBox);
+    var data = state.ranking[f];
+    if (!data) {
+      var loadingCard = el('div', 'card');
+      loadingCard.appendChild(el('div', 'empty', '랭킹을 불러오는 중…'));
+      listBox.appendChild(loadingCard);
+      return;
+    }
+    if (data.me) {
+      var meCard = el('div', 'me-card');
+      var meId = el('div', 'me-id');
+      meId.appendChild(makeAvatar(state.me, 'avatar-md'));
+      var left = el('div');
+      left.appendChild(el('div', 'me-cap', '내 순위'));
+      var rankBig = el('div', 'me-rank');
+      rankBig.appendChild(document.createTextNode(String(data.me.rank)));
+      rankBig.appendChild(span('unit', '위'));
+      left.appendChild(rankBig);
+      meId.appendChild(left);
+      meCard.appendChild(meId);
+      var right = el('div', 'me-right');
+      var pts = el('div', 'me-pts');
+      pts.appendChild(document.createTextNode(String(data.me.points)));
+      pts.appendChild(span('unit-sm', '점'));
+      right.appendChild(pts);
+      right.appendChild(el('div', 'me-wl', data.me.matches
+        ? (data.me.wins + '승 ' + data.me.losses + '패 · 승률 ' + fmtRate(data.me.win_rate))
+        : '아직 경기가 없어요'));
+      meCard.appendChild(right);
+      meBox.appendChild(meCard);
+    }
+    var card = el('div', 'card list-card rank-list');
+    if (!data.ranking.length) {
+      card.appendChild(el('div', 'empty', '아직 승인된 회원이 없어요.'));
+    } else {
+      data.ranking.forEach(function (e) { card.appendChild(rankRowFull(e)); });
+    }
+    listBox.appendChild(card);
+  }
+
+  /* ---------------- detail sheets (Top5 목록·하이라이트·대상자 상세·경기 상세) ---------------- */
+
+  var detailStack = [];
+
+  function isDetailOpen() { return detailStack.length > 0; }
+
+  function syncSheetOpenClass() {
+    document.body.classList.toggle('sheet-open', isSheetOpen() || isDetailOpen());
+  }
+
+  function renderDetailSheet() {
+    var sheet = $('#detail-sheet');
+    if (!detailStack.length) {
+      sheet.hidden = true;
+      clear($('#detail-body'));
+      syncSheetOpenClass();
+      return;
+    }
+    sheet.hidden = false;
+    syncSheetOpenClass();
+    var top = detailStack[detailStack.length - 1];
+    $('#detail-title').textContent = top.title || '';
+    $('#detail-back').hidden = detailStack.length <= 1;
+    var body = $('#detail-body');
+    clear(body);
+    top.render(body);
+    var scroller = $('#detail-sheet .sheet');
+    if (scroller) scroller.scrollTop = 0;
+  }
+
+  function openDetail(entry) {
+    detailStack = [entry];
+    renderDetailSheet();
+  }
+
+  function pushDetail(entry) {
+    detailStack.push(entry);
+    renderDetailSheet();
+  }
+
+  function popDetail() {
+    if (!detailStack.length) return;
+    detailStack.pop();
+    renderDetailSheet();
+  }
+
+  function closeDetail() {
+    detailStack = [];
+    renderDetailSheet();
+  }
+
+  function rateCmp(a, b) {
+    if (!a.matches && !b.matches) return 0;
+    if (!a.matches) return -1;
+    if (!b.matches) return 1;
+    var aw = a.wins * b.matches;
+    var bw = b.wins * a.matches;
+    return aw === bw ? 0 : (aw > bw ? 1 : -1);
+  }
+
+  function sortByCriterion(entries, criterion) {
+    var arr = entries.slice();
+    arr.sort(function (a, b) {
+      var r;
+      if (criterion === 'most') {
+        if (b.matches !== a.matches) return b.matches - a.matches;
+        r = rateCmp(b, a);
+      } else if (criterion === 'best') {
+        r = rateCmp(b, a);
+      } else {
+        r = rateCmp(a, b);
+      }
+      if (r !== 0) return r;
+      if (b.matches !== a.matches) return b.matches - a.matches;
+      return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    });
+    return arr;
+  }
+
+  function makeHighlightSheet(criterion, entries, userId) {
+    var titles = { most: '제일 많이 만난 사람', best: '제일 승률 좋은 사람', worst: '제일 승률 낮은 사람' };
+    var rules = {
+      most: '만난 횟수 많은 순 · 동률 시 승률 높은 순',
+      best: '승률 높은 순 · 동률 시 경기 수 많은 순',
+      worst: '승률 낮은 순 · 동률 시 경기 수 많은 순'
+    };
+    var entry = {
+      title: titles[criterion],
+      showAll: false,
+      render: function (body) {
+        var sorted = sortByCriterion(entries, criterion);
+        body.appendChild(el('p', 'sheet-sub', rules[criterion]));
+        if (!sorted.length) {
+          var c0 = el('div', 'card');
+          c0.appendChild(el('div', 'empty', '아직 상대 기록이 없어요.'));
+          body.appendChild(c0);
+          return;
+        }
+        var list = entry.showAll ? sorted : sorted.slice(0, 5);
+        var card = el('div', 'card list-card');
+        list.forEach(function (item, i) {
+          card.appendChild(tappableStatRow(item, {
+            rank: i + 1,
+            onTap: function () {
+              pushDetail(makeTargetSheet({ role: 'opponent', key: item.key, name: item.name, userId: userId }));
+            }
+          }));
+        });
+        body.appendChild(card);
+        if (sorted.length > 5) {
+          body.appendChild(button(entry.showAll ? 'Top 5만 보기' : '전체 ' + sorted.length + '명 보기', 'btn-fill btn-sm sheet-more', function () {
+            entry.showAll = !entry.showAll;
+            renderDetailSheet();
+          }));
+        }
+      }
+    };
+    return entry;
+  }
+
+  function makeFullListSheet(kind, entries, userId) {
+    return {
+      title: (kind === 'partners' ? '파트너별 전적' : '상대별 전적') + ' (' + entries.length + '명)',
+      render: function (body) {
+        body.appendChild(el('p', 'sheet-sub', kind === 'partners'
+          ? '복식에서 함께 뛴 파트너별 전적 · 탭하면 상세 경기를 볼 수 있어요'
+          : '만난 횟수 많은 순 · 탭하면 해당 상대와의 상세 경기를 볼 수 있어요'));
+        if (!entries.length) {
+          var c0 = el('div', 'card');
+          c0.appendChild(el('div', 'empty', '기록이 없어요.'));
+          body.appendChild(c0);
+          return;
+        }
+        var card = el('div', 'card list-card');
+        entries.forEach(function (item) {
+          card.appendChild(tappableStatRow(item, {
+            onTap: function () {
+              pushDetail(makeTargetSheet({
+                role: kind === 'partners' ? 'partner' : 'opponent',
+                key: item.key,
+                name: item.name,
+                userId: userId
+              }));
+            }
+          }));
+        });
+        body.appendChild(card);
+      }
+    };
+  }
+
+  function makeTargetSheet(o) {
+    var entry = {
+      title: o.name + (o.role === 'partner' ? ' 파트너 전적' : ' 상대 전적'),
+      filter: 'all',
+      data: null,
+      errorMsg: '',
+      render: function (body) {
+        var wrap = el('div');
+        body.appendChild(wrap);
+
+        function draw() {
+          clear(wrap);
+          var chips = el('div', 'chips');
+          [['all', '전체'], ['doubles', '복식'], ['singles', '단식']].forEach(function (pair) {
+            chips.appendChild(button(pair[1], 'chip chip-sm' + (entry.filter === pair[0] ? ' on' : ''), function () {
+              entry.filter = pair[0];
+              draw();
+            }));
+          });
+          wrap.appendChild(chips);
+
+          if (entry.errorMsg) {
+            var ec = el('div', 'card');
+            ec.appendChild(el('div', 'empty', entry.errorMsg));
+            wrap.appendChild(ec);
+            return;
+          }
+          if (!entry.data) {
+            var lc = el('div', 'card');
+            lc.appendChild(el('div', 'empty', '불러오는 중…'));
+            wrap.appendChild(lc);
+            return;
+          }
+          if (entry.data.target && state.me && entry.data.target.id !== state.me.id) {
+            wrap.appendChild(el('div', 'sec-sub sheet-target', entry.data.target.name + ' 님 기준'));
+          }
+          var all = entry.data.matches || [];
+          var matches = all.filter(function (m) { return entry.filter === 'all' || m.match_type === entry.filter; });
+          var wins = 0;
+          matches.forEach(function (m) { if (m.result === 'win') wins += 1; });
+          var total = matches.length;
+          var summary = {
+            total: total,
+            wins: wins,
+            losses: total - wins,
+            win_rate: total ? Math.round(wins * 1000 / total) / 10 : null
+          };
+          wrap.appendChild(buildSummary(summary));
+          wrap.appendChild(el('div', 'sec-title', '치른 경기 ' + total + '개'));
+          if (!total) {
+            var c0 = el('div', 'card');
+            c0.appendChild(el('div', 'empty', entry.filter === 'singles' ? '단식 경기가 없어요.' : entry.filter === 'doubles' ? '복식 경기가 없어요.' : '아직 경기가 없어요.'));
+            wrap.appendChild(c0);
+            return;
+          }
+          matches.forEach(function (m) {
+            wrap.appendChild(buildDetailedMatchCard(m, { admin: false }));
+          });
+        }
+
+        if (entry.data || entry.errorMsg) {
+          draw();
+          return;
+        }
+        draw();
+        var q = 'records/target?role=' + encodeURIComponent(o.role) + '&key=' + encodeURIComponent(o.key) + '&user_id=' + encodeURIComponent(o.userId || '');
+        api(q).then(function (res) {
+          entry.data = res;
+          entry.errorMsg = '';
+          draw();
+        }).catch(function (e) {
+          if (e.status === 401) { handleAuthLost(); closeDetail(); return; }
+          entry.errorMsg = e.message || '전적을 불러오지 못했어요.';
+          draw();
+        });
+      }
+    };
+    return entry;
+  }
+
+  /* ---------------- 미가입 지인 → 가입 회원 연결 ---------------- */
+
+  function openGuestLinkSheet() {
+    openDetail({
+      title: '미가입 지인 연결',
+      render: function (body) {
+        body.appendChild(el('div', 'sec-sub', '직접 입력한(미가입) 지인의 경기를 가입 회원 한 명에게 한 번에 연결해요. 연결하면 그 회원의 전적과 랭킹에 바로 반영되고, 그 회원이 이미 참여한 경기는 건너뛰어요.'));
+        var box = el('div', '');
+        body.appendChild(box);
+        var loading = el('div', 'card');
+        loading.appendChild(el('div', 'empty', '지인 목록을 불러오는 중…'));
+        box.appendChild(loading);
+        api('matches/guests').then(function (res) {
+          var top = detailStack[detailStack.length - 1];
+          if (!top || top.title !== '미가입 지인 연결') return;
+          clear(box);
+          var guests = res.guests || [];
+          if (!guests.length) {
+            var c = el('div', 'card');
+            c.appendChild(el('div', 'empty', res.scope === 'mine' ? '내 경기 중에 미가입 지인으로 입력된 기록이 없어요.' : '미가입 지인으로 입력된 기록이 없어요.'));
+            box.appendChild(c);
+            return;
+          }
+          box.appendChild(el('div', 'sec-title', (res.scope === 'mine' ? '내 경기 속 ' : '') + '미가입 지인 ' + guests.length + '명'));
+          var listCard = el('div', 'card list-card');
+          guests.forEach(function (g) {
+            var row = el('button', 'row row-btn');
+            row.type = 'button';
+            row.appendChild(el('span', 'avatar avatar-md avatar-initial', initialOf(g.name)));
+            var main = el('div', 'row-main');
+            main.appendChild(el('div', 'row-name', g.name));
+            main.appendChild(el('div', 'row-sub', g.matches + '경기 · 최근 ' + fmtDate(g.last_played)));
+            row.appendChild(main);
+            var chev = glyph('chevron-right');
+            chev.classList.add('row-chev');
+            row.appendChild(chev);
+            row.addEventListener('click', function () { pushDetail(makeGuestTargetSheet(g)); });
+            listCard.appendChild(row);
+          });
+          box.appendChild(listCard);
+        }).catch(function (e) {
+          if (e.status === 401) { handleAuthLost(); return; }
+          clear(box);
+          var c = el('div', 'card');
+          c.appendChild(el('div', 'empty', e.message || '지인 목록을 불러오지 못했어요.'));
+          box.appendChild(c);
+        });
+      }
+    });
+  }
+
+  function makeGuestTargetSheet(g) {
+    return {
+      title: '"' + g.name + '" 연결',
+      render: function (body) {
+        body.appendChild(el('div', 'sec-sub', '이 지인의 경기 ' + g.matches + '개를 어느 가입 회원으로 연결할까요?'));
+        var host = el('div', 'picker-host');
+        body.appendChild(host);
+        var search = makeMemberSearch(host, {
+          id: 'gl-search',
+          placeholder: '이름 검색 (가입 회원)',
+          allowGuest: false
+        });
+        var msg = el('div', 'msg');
+        msg.setAttribute('role', 'status');
+        var confirmWrap = el('div', 'guest-target-actions');
+        var confirmBtn = button('회원을 선택해 주세요', 'btn-key', null);
+        confirmBtn.disabled = true;
+        confirmWrap.appendChild(confirmBtn);
+        body.appendChild(confirmWrap);
+        body.appendChild(msg);
+        body.appendChild(el('div', 'mypage-note', '연결해도 경기 날짜·스코어·메모는 그대로 남고, 참가자만 선택한 가입 회원으로 바뀝니다.'));
+        search.onChange = function (sel) {
+          if (sel && sel.user_id) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = g.name + ' → ' + sel.name + ' 님에게 연결';
+          } else {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = '회원을 선택해 주세요';
+          }
+        };
+        confirmBtn.addEventListener('click', function () {
+          if (!search.selected || !search.selected.user_id) return;
+          var target = search.selected;
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = '연결 중…';
+          setMsg(msg, '', false);
+          api('matches/link-guest', { method: 'POST', body: { guest_name: g.name, target_user_id: target.user_id } }).then(function (res) {
+            toast(res.message || '연결했어요.');
+            invalidateData();
+            state.admin.users = [];
+            avatarCache = {};
+            closeDetail();
+            warmData();
+            if (state.tab === 'admin') refreshAdmin();
+            else if (state.tab === 'staff') refreshStaff();
+          }).catch(function (e) {
+            if (e.status === 401) { handleAuthLost(); return; }
+            setMsg(msg, e.message || '연결하지 못했어요.', true);
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = g.name + ' → ' + target.name + ' 님에게 연결';
+          });
+        });
+      }
+    };
+  }
+
+  /* ---------------- match list tab ---------------- */
+
+  function renderList() {
+    var root = $('#list-root');
+    var data = state.records[state.listFilter];
+    if (!data) return;
+    clear(root);
+    var chips = el('div', 'chips');
+    [['all', '전체'], ['doubles', '복식'], ['singles', '단식']].forEach(function (pair) {
+      chips.appendChild(button(pair[1], 'chip' + (state.listFilter === pair[0] ? ' on' : ''), function () {
+        state.listFilter = pair[0];
+        loadAndRenderList();
+      }));
+    });
+    root.appendChild(chips);
+    var tools = el('div', 'list-tools');
+    tools.appendChild(button('미가입 지인 연결', 'btn-fill btn-sm', openGuestLinkSheet));
+    root.appendChild(tools);
+    root.appendChild(el('div', 'sec-title', '내가 참여한 경기 ' + data.matches.length + '개'));
+    if (!data.matches.length) {
+      var card = el('div', 'card');
+      card.appendChild(el('div', 'empty', state.listFilter === 'singles'
+        ? '아직 단식 경기가 없어요.'
+        : state.listFilter === 'doubles' ? '아직 복식 경기가 없어요.' : '아직 기록된 경기가 없어요.'));
+      var goBtn = button('첫 경기 기록하기', 'btn-key', function () { switchTab('record'); });
+      goBtn.style.marginTop = '4px';
+      card.appendChild(goBtn);
+      root.appendChild(card);
+      return;
+    }
+    data.matches.forEach(function (m) {
+      root.appendChild(buildMatchCard(m, {
+        admin: false,
+        onEdit: function (mm) { startEdit(mm); },
+        onDelete: function (mm) { return deleteOwnMatch(mm.id); },
+        onCancel: renderList
+      }));
+    });
+  }
+
+  function loadAndRenderList() {
+    var f = state.listFilter;
+    if (state.records[f]) renderList();
+    return api('records?type=' + f).then(function (data) {
+      state.records[f] = data;
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      if (!state.records[f]) {
+        var root = $('#list-root');
+        clear(root);
+        var c = el('div', 'card');
+        c.appendChild(el('div', 'empty', e.message || '경기 목록을 불러오지 못했어요.'));
+        root.appendChild(c);
+      } else {
+        toast(e.message);
+      }
+    }).then(function () {
+      if (state.tab === 'list' && state.listFilter === f && state.records[f]) renderList();
+    });
+  }
+
+  function deleteOwnMatch(id) {
+    return api('matches/' + id, { method: 'DELETE' }).then(function () {
+      toast('삭제했어요.');
+      invalidateData();
+      return warmData();
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '삭제하지 못했어요.');
+      renderList();
+    });
+  }
+
+  function deleteAdminMatch(id) {
+    return api('admin/matches/' + id, { method: 'DELETE' }).then(function () {
+      toast('삭제했어요.');
+      invalidateData();
+      warmData();
+      return refreshAdmin();
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '삭제하지 못했어요.');
+      return refreshAdmin();
+    });
+  }
+
+  /* ---------------- admin tab ---------------- */
+
+  function renderAdminChips() {
+    var users = state.admin.users || [];
+    var pendingCount = users.filter(function (u) { return u.status === 'pending'; }).length;
+    var chips = $('#admin-chips');
+    clear(chips);
+    [['pending', '승인 대기' + (pendingCount ? ' ' + pendingCount : '')], ['users', '회원 관리'], ['records', '전적 조회']].forEach(function (pair) {
+      chips.appendChild(button(pair[1], 'chip' + (state.admin.sub === pair[0] ? ' on' : ''), function () {
+        state.admin.sub = pair[0];
+        renderAdminBody();
+      }));
+    });
+    chips.appendChild(button('미가입 지인 연결', 'chip chip-sm', openGuestLinkSheet));
+  }
+
+  function renderAdminBody() {
+    var body = $('#admin-body');
+    if (state.admin.sub === 'pending') renderAdminPending(body);
+    else if (state.admin.sub === 'users') renderAdminUsers(body);
+    else if (state.admin.sub === 'records') return renderAdminRecords(body);
+    return Promise.resolve();
+  }
+
+  function adminUserAction(kind, u, okMsg) {
+    return api('admin/users/' + u.id + '/' + kind, { method: 'POST' }).then(function () {
+      toast(okMsg);
+      invalidateData();
+      warmData();
+      return refreshMembers().catch(function (e) {
+        if (e.status === 401) { handleAuthLost(); }
+      }).then(function () {
+        if (state.me) return refreshAdmin();
+        return null;
+      });
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '처리하지 못했어요.');
+      return refreshAdmin();
+    });
+  }
+
+  function adminSetRole(u, newRole, okMsg) {
+    return api('admin/users/' + u.id + '/role', { method: 'POST', body: { role: newRole } }).then(function () {
+      toast(okMsg);
+      invalidateData();
+      warmData();
+      return refreshMembers().catch(function (e) {
+        if (e.status === 401) handleAuthLost();
+      }).then(function () {
+        if (state.me) return refreshAdmin();
+        return null;
+      });
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '역할을 변경하지 못했어요.');
+      return refreshAdmin();
+    });
+  }
+
+  function renderAdminPending(body) {
+    clear(body);
+    var pending = (state.admin.users || []).filter(function (u) { return u.status === 'pending'; });
+    body.appendChild(el('div', 'sec-title', pending.length ? '승인을 기다리는 회원 ' + pending.length + '명' : '승인 대기'));
+    if (!pending.length) {
+      var c0 = el('div', 'card');
+      c0.appendChild(el('div', 'empty', '승인 대기 중인 회원이 없어요.'));
+      body.appendChild(c0);
+      return;
+    }
+    var card = el('div', 'card list-card');
+    pending.forEach(function (u) {
+      var row = el('div', 'row admin-row');
+      row.appendChild(makeAvatar(u, 'avatar-md'));
+      var main = el('div', 'row-main');
+      var nameLine = el('div', 'row-name', u.name);
+      nameLine.appendChild(el('span', 'tag', '선수'));
+      main.appendChild(nameLine);
+      main.appendChild(el('div', 'row-sub', '생년월일 ' + fmtBirth(u.birth_date) + ' · ' + (u.gender || '—') + ' · 신청 ' + String(u.created_at || '').slice(0, 10)));
+      row.appendChild(main);
+      var acts = el('div', 'row-acts');
+      acts.appendChild(button('승인', 'btn-key btn-sm', function () { adminUserAction('approve', u, u.name + ' 님을 승인했어요.'); }));
+      acts.appendChild(button('거절', 'btn-fill btn-sm', function () { adminUserAction('reject', u, u.name + ' 님을 거절했어요.'); }));
+      row.appendChild(acts);
+      card.appendChild(row);
+    });
+    body.appendChild(card);
+  }
+
+  function renderAdminUsers(body) {
+    clear(body);
+    var users = state.admin.users || [];
+    body.appendChild(el('div', 'sec-title', '전체 회원 ' + users.length + '명'));
+    var card = el('div', 'card list-card');
+    users.forEach(function (u) {
+      var row = el('div', 'row admin-row');
+      row.appendChild(makeAvatar(u, 'avatar-md'));
+      var main = el('div', 'row-main');
+      var nameLine = el('div', 'row-name', u.name);
+      if (u.role !== 'player') nameLine.appendChild(el('span', 'tag', roleLabel(u.role)));
+      nameLine.appendChild(el('span', 'tag ' + (u.status === 'approved' ? 'win' : u.status === 'pending' ? 'warn' : 'lose'), statusLabel(u.status)));
+      main.appendChild(nameLine);
+      main.appendChild(el('div', 'row-sub', '생년월일 ' + fmtBirth(u.birth_date) + ' · ' + (u.gender || '—') + ' · 가입 ' + String(u.created_at || '').slice(0, 10)));
+      if (u.status === 'approved' && u.rank) {
+        main.appendChild(el('div', 'row-sub', '랭킹 ' + u.rank + '위 · ' + u.points + '점'));
+      }
+      row.appendChild(main);
+
+      var acts = el('div', 'row-acts');
+      if (u.role === 'player' && u.status !== 'approved') {
+        acts.appendChild(button('승인', 'btn-key btn-sm', function () { adminUserAction('approve', u, u.name + ' 님을 승인했어요.'); }));
+      }
+      if (u.role === 'player' && u.status === 'approved') {
+        acts.appendChild(button('운영진 지정', 'btn-fill btn-sm', function () { adminSetRole(u, 'staff', u.name + ' 님을 운영진으로 지정했어요.'); }));
+      }
+      if (u.role === 'staff') {
+        acts.appendChild(button('운영진 해제', 'btn-fill btn-sm', function () { adminSetRole(u, 'player', u.name + ' 님의 운영진 권한을 해제했어요.'); }));
+      }
+      acts.appendChild(button('비밀번호 초기화', 'btn-fill btn-sm', function () {
+        showConfirm(acts, {
+          text: '비밀번호를 생년월일로 초기화하고 로그인 세션을 정리할까요?',
+          confirmLabel: '초기화',
+          onConfirm: function () {
+            return api('admin/users/' + u.id + '/reset-password', { method: 'POST' }).then(function (r) {
+              toast(r.message || '비밀번호를 초기화했어요.');
+              return refreshAdmin();
+            });
+          },
+          onCancel: function () { renderAdminBody(); }
+        });
+      }));
+      if (u.role !== 'developer') {
+        acts.appendChild(button('탈퇴', 'btn-fill btn-sm btn-text-danger', function () {
+          showConfirm(acts, {
+            text: '회원을 탈퇴시킬까요? 이 회원이 등록한 경기도 함께 삭제돼요.',
+            confirmLabel: '탈퇴',
+            onConfirm: function () {
+              return api('admin/users/' + u.id, { method: 'DELETE' }).then(function () {
+                toast(u.name + ' 님을 탈퇴시켰어요.');
+                invalidateData();
+                warmData();
+                if (state.admin.viewId === u.id) state.admin.viewId = null;
+                return refreshMembers().catch(function (e) {
+                  if (e.status === 401) handleAuthLost();
+                }).then(function () {
+                  if (state.me) return refreshAdmin();
+                  return null;
+                });
+              });
+            },
+            onCancel: function () { renderAdminBody(); }
+          });
+        }));
+      }
+      row.appendChild(acts);
+      card.appendChild(row);
+    });
+    body.appendChild(card);
+  }
+
+  function renderAdminRecords(body) {
+    clear(body);
+    var users = state.admin.users || [];
+    var exists = users.some(function (u) { return u.id === state.admin.viewId; });
+    if (!state.admin.viewId || !exists) {
+      var approved = users.filter(function (u) { return u.status === 'approved'; });
+      var first = approved.filter(function (u) { return u.role !== 'developer'; })[0] || approved[0] || users[0] || null;
+      state.admin.viewId = first ? first.id : null;
+    }
+    var field = el('div', 'field');
+    var lab = el('label', 'label', '회원 선택');
+    lab.setAttribute('for', 'admin-user-select');
+    field.appendChild(lab);
+    var wrap = el('div', 'select-wrap');
+    var sel = el('select', 'select');
+    sel.id = 'admin-user-select';
+    users.forEach(function (u) {
+      var o = el('option', '', u.name
+        + (u.role !== 'player' ? ' (' + roleLabel(u.role) + ')' : '')
+        + (u.status === 'approved' ? '' : ' (' + statusLabel(u.status) + ')'));
+      o.value = String(u.id);
+      sel.appendChild(o);
+    });
+    if (state.admin.viewId) sel.value = String(state.admin.viewId);
+    sel.addEventListener('change', function () {
+      state.admin.viewId = Number(sel.value);
+      state.admin.records = null;
+      renderAdminRecords(body);
+    });
+    wrap.appendChild(sel);
+    var chev = glyph('chevron-down');
+    chev.classList.add('sel-chev');
+    wrap.appendChild(chev);
+    field.appendChild(wrap);
+    body.appendChild(field);
+
+    var root = el('div');
+    body.appendChild(root);
+
+    if (!state.admin.viewId) {
+      var c0 = el('div', 'card');
+      c0.appendChild(el('div', 'empty', '조회할 회원이 없어요.'));
+      root.appendChild(c0);
+      return Promise.resolve();
+    }
+
+    var viewId = state.admin.viewId;
+    var filterVal = state.admin.filter;
+    var key = viewId + ':' + filterVal;
+    var cached = state.admin.records && state.admin.records.key === key ? state.admin.records.data : null;
+
+    function draw(data) {
+      clear(root);
+      var subHeading = '';
+      if (data.ranking) {
+        subHeading = filterLabel(data.filter) + ' 랭킹 ' + data.ranking.rank + '위 · ' + data.ranking.points + '점';
+      }
+      renderRecordsView(root, data, {
+        heading: data.user.name + ' 님 기준 전적',
+        subHeading: subHeading,
+        filter: state.admin.filter,
+        sub: state.admin.subView,
+        withMatches: true,
+        admin: true,
+        onFilter: function (val) {
+          state.admin.filter = val;
+          if (val === 'singles') state.admin.subView = 'opponents';
+          renderAdminRecords(body);
+        },
+        onSub: function (val) { state.admin.subView = val; draw(data); },
+        onDelete: function (m) { return deleteAdminMatch(m.id); },
+        onCancel: function () { draw(data); }
+      });
+    }
+
+    if (cached) draw(cached);
+    else {
+      var loadingCard = el('div', 'card');
+      loadingCard.appendChild(el('div', 'empty', '불러오는 중…'));
+      root.appendChild(loadingCard);
+    }
+
+    return api('admin/records?user_id=' + viewId + '&type=' + filterVal).then(function (data) {
+      state.admin.records = { key: key, data: data };
+      if (state.tab === 'admin' && state.admin.sub === 'records'
+        && (state.admin.viewId + ':' + state.admin.filter) === key) {
+        draw(data);
+      }
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      if (!cached) {
+        clear(root);
+        var c = el('div', 'card');
+        c.appendChild(el('div', 'empty', e.message || '전적을 불러오지 못했어요.'));
+        root.appendChild(c);
+      }
+    });
+  }
+
+  function refreshAdmin() {
+    if (!isDevMode()) return Promise.resolve();
+    return api('admin/users').then(function (r) {
+      state.admin.users = r.users || [];
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      var body = $('#admin-body');
+      clear(body);
+      var c = el('div', 'card');
+      c.appendChild(el('div', 'empty', e.message || '회원 목록을 불러오지 못했어요.'));
+      body.appendChild(c);
+    }).then(function () {
+      if (!isDevMode()) return null;
+      renderAdminChips();
+      return renderAdminBody();
+    });
+  }
+
+  /* ---------------- staff tab (운영진) ---------------- */
+
+  function refreshStaff() {
+    if (!isStaffMode()) return Promise.resolve();
+    return api('staff/users').then(function (r) {
+      state.staff.users = r.users || [];
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      var body = $('#staff-body');
+      clear(body);
+      var c = el('div', 'card');
+      c.appendChild(el('div', 'empty', e.message || '회원 목록을 불러오지 못했어요.'));
+      body.appendChild(c);
+    }).then(function () {
+      if (!isStaffMode()) return null;
+      renderStaffChips();
+      renderStaffBody();
+      return null;
+    });
+  }
+
+  function renderStaffChips() {
+    var users = state.staff.users || [];
+    var pendingCount = users.filter(function (u) { return u.role === 'player' && u.status === 'pending'; }).length;
+    var chips = $('#staff-chips');
+    clear(chips);
+    [['pending', '승인 대기' + (pendingCount ? ' ' + pendingCount : '')], ['members', '회원 목록']].forEach(function (pair) {
+      chips.appendChild(button(pair[1], 'chip' + (state.staff.sub === pair[0] ? ' on' : ''), function () {
+        state.staff.sub = pair[0];
+        renderStaffBody();
+      }));
+    });
+    chips.appendChild(button('미가입 지인 연결', 'chip chip-sm', openGuestLinkSheet));
+  }
+
+  function staffAction(kind, u, okMsg) {
+    return api('staff/users/' + u.id + '/' + kind, { method: 'POST' }).then(function () {
+      toast(okMsg);
+      invalidateData();
+      warmData();
+      return refreshMembers().catch(function (e) {
+        if (e.status === 401) handleAuthLost();
+      }).then(function () {
+        if (state.me) return refreshStaff();
+        return null;
+      });
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '처리하지 못했어요.');
+      return refreshStaff();
+    });
+  }
+
+  function staffDeleteUser(u) {
+    return api('staff/users/' + u.id, { method: 'DELETE' }).then(function () {
+      toast(u.name + ' 님을 탈퇴시켰어요.');
+      invalidateData();
+      warmData();
+      return refreshMembers().catch(function (e) {
+        if (e.status === 401) handleAuthLost();
+      }).then(function () {
+        if (state.me) return refreshStaff();
+        return null;
+      });
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '탈퇴시키지 못했어요.');
+      return refreshStaff();
+    });
+  }
+
+  function staffSetRole(u, newRole, okMsg) {
+    return api('staff/users/' + u.id + '/role', { method: 'POST', body: { role: newRole } }).then(function () {
+      toast(okMsg);
+      invalidateData();
+      warmData();
+      if (state.me && u.id === state.me.id) {
+        // 본인 권한을 직접 바꾼 경우: 내 정보를 다시 읽어 화면을 갱신
+        return api('me').then(function (res) {
+          if (!res.authenticated) { handleAuthLost(); return null; }
+          state.me = res.user;
+          return enterApp();
+        });
+      }
+      return refreshMembers().catch(function (e) {
+        if (e.status === 401) handleAuthLost();
+      }).then(function () {
+        if (state.me) return refreshStaff();
+        return null;
+      });
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '역할을 변경하지 못했어요.');
+      return refreshStaff();
+    });
+  }
+
+  function renderStaffBody() {
+    var body = $('#staff-body');
+    clear(body);
+    var users = state.staff.users || [];
+    if (state.staff.sub === 'pending') {
+      var pending = users.filter(function (u) { return u.role === 'player' && u.status === 'pending'; });
+      body.appendChild(el('div', 'sec-title', pending.length ? '승인을 기다리는 선수 ' + pending.length + '명' : '승인 대기'));
+      if (!pending.length) {
+        var c0 = el('div', 'card');
+        c0.appendChild(el('div', 'empty', '승인 대기 중인 선수가 없어요.'));
+        body.appendChild(c0);
+        return;
+      }
+      var card = el('div', 'card list-card');
+      pending.forEach(function (u) {
+        var row = el('div', 'row admin-row staff-row');
+        row.appendChild(makeAvatar(u, 'avatar-md'));
+        var main = el('div', 'row-main');
+        var nameLine = el('div', 'row-name', u.name);
+        nameLine.appendChild(el('span', 'tag', '선수'));
+        main.appendChild(nameLine);
+        main.appendChild(el('div', 'row-sub', '생년월일 ' + fmtBirth(u.birth_date) + ' · ' + (u.gender || '—') + ' · 신청 ' + String(u.created_at || '').slice(0, 10)));
+        row.appendChild(main);
+        var acts = el('div', 'row-acts');
+        acts.appendChild(button('승인', 'btn-key btn-sm', function () { staffAction('approve', u, u.name + ' 선수를 승인했어요.'); }));
+        acts.appendChild(button('거절', 'btn-fill btn-sm', function () { staffAction('reject', u, u.name + ' 선수를 거절했어요.'); }));
+        row.appendChild(acts);
+        card.appendChild(row);
+      });
+      body.appendChild(card);
+      return;
+    }
+
+    body.appendChild(el('div', 'sec-title', '회원 목록 ' + users.length + '명'));
+    var listCard = el('div', 'card list-card');
+    users.forEach(function (u) {
+      var row = el('div', 'row admin-row staff-row');
+      row.appendChild(makeAvatar(u, 'avatar-md'));
+      var main = el('div', 'row-main');
+      var nameLine = el('div', 'row-name', u.name);
+      if (u.role !== 'player') nameLine.appendChild(el('span', 'tag', roleLabel(u.role)));
+      nameLine.appendChild(el('span', 'tag ' + (u.status === 'approved' ? 'win' : u.status === 'pending' ? 'warn' : 'lose'), statusLabel(u.status)));
+      main.appendChild(nameLine);
+      main.appendChild(el('div', 'row-sub', '생년월일 ' + fmtBirth(u.birth_date) + ' · ' + (u.gender || '—') + ' · 가입 ' + String(u.created_at || '').slice(0, 10)));
+      main.appendChild(el('div', 'row-sub', '경기 ' + u.matches + ' · 포인트 ' + u.points + '점'));
+      row.appendChild(main);
+      // 앱 개발자 행에는 조작 버튼을 표시하지 않는다(서버도 403 차단).
+      if (u.role !== 'developer') {
+        var acts = el('div', 'row-acts');
+        if (u.status !== 'approved') {
+          acts.appendChild(button('승인', 'btn-key btn-sm', function () { staffAction('approve', u, u.name + ' 님을 승인했어요.'); }));
+          if (u.status === 'pending') {
+            acts.appendChild(button('거절', 'btn-fill btn-sm', function () { staffAction('reject', u, u.name + ' 님을 거절했어요.'); }));
+          }
+        }
+        if (u.role === 'player' && u.status === 'approved') {
+          acts.appendChild(button('운영진 지정', 'btn-fill btn-sm', function () { staffSetRole(u, 'staff', u.name + ' 님을 운영진으로 지정했어요.'); }));
+        }
+        if (u.role === 'staff') {
+          acts.appendChild(button('운영진 해제', 'btn-fill btn-sm', function () { staffSetRole(u, 'player', u.name + ' 님의 운영진 권한을 해제했어요.'); }));
+        }
+        acts.appendChild(button('탈퇴', 'btn-fill btn-sm btn-text-danger', function () {
+          showConfirm(acts, {
+            text: u.name + ' 님을 탈퇴시킬까요? 이 회원이 등록한 경기도 함께 삭제돼요.',
+            confirmLabel: '탈퇴',
+            onConfirm: function () { return staffDeleteUser(u); },
+            onCancel: function () { renderStaffBody(); }
+          });
+        }));
+        row.appendChild(acts);
+      }
+      listCard.appendChild(row);
+    });
+    body.appendChild(listCard);
+  }
+
+  /* ---------------- profile & avatar ---------------- */
+
+  function buildProfileBlock() {
+    var me = state.me;
+    if (!me) return null;
+    var card = el('div', 'card profile');
+    var avatarBtn = el('button', 'profile-avatar-btn');
+    avatarBtn.type = 'button';
+    avatarBtn.setAttribute('aria-label', '프로필 사진 메뉴');
+    avatarBtn.appendChild(makeAvatar(me, 'avatar-lg'));
+    avatarBtn.addEventListener('click', function () {
+      state.profileMenuOpen = !state.profileMenuOpen;
+      renderStats();
+    });
+    card.appendChild(avatarBtn);
+    var mid = el('div', 'profile-mid');
+    mid.appendChild(el('div', 'profile-name', me.name));
+    mid.appendChild(el('div', 'profile-role', roleLabel(me.role) + (me.has_avatar ? ' · 사진을 탭해 변경/삭제' : ' · 사진을 탭해 추가')));
+    card.appendChild(mid);
+    card.appendChild(button('내 정보 수정', 'btn-fill btn-sm profile-edit-btn', openMyPage));
+    if (state.profileMenuOpen) {
+      var menu = el('div', 'profile-menu');
+      menu.appendChild(button(me.has_avatar ? '사진 변경' : '사진 추가', 'btn-key btn-sm', pickAvatarFile));
+      if (me.has_avatar) {
+        menu.appendChild(button('사진 삭제', 'btn-fill btn-sm btn-text-danger', deleteAvatar));
+      }
+      card.appendChild(menu);
+    }
+    return card;
+  }
+
+  /* ---------------- 마이페이지 (가입일·프로필 사진·개인정보 수정) ---------------- */
+
+  function openMyPage() {
+    state.profileMenuOpen = false;
+    openDetail(makeMyPageSheet());
+  }
+
+  function makeMyPageSheet() {
+    return {
+      title: '마이페이지',
+      render: function (body) {
+        var me = state.me || {};
+        var top = el('div', 'mypage-top');
+        top.appendChild(makeAvatar(me, 'avatar-lg'));
+        var mid = el('div', 'profile-mid');
+        mid.appendChild(el('div', 'profile-name', me.name || ''));
+        var roleBadge = el('span', 'mypage-role' + (me.role === 'player' ? ' is-player' : ''), roleLabel(me.role));
+        mid.appendChild(roleBadge);
+        mid.appendChild(el('div', 'mypage-meta', '가입일 ' + (me.created_at || '—')));
+        top.appendChild(mid);
+        body.appendChild(top);
+
+        var actions = el('div', 'mypage-actions');
+        actions.appendChild(button(me.has_avatar ? '프로필 사진 변경' : '프로필 사진 추가', 'btn-fill btn-sm', pickAvatarFile));
+        if (me.has_avatar) {
+          actions.appendChild(button('사진 삭제', 'btn-fill btn-sm btn-text-danger', deleteAvatar));
+        }
+        body.appendChild(actions);
+
+        if (isDevMode()) body.appendChild(buildDeveloperRecoveryCard());
+
+        body.appendChild(el('div', 'sec-title', '개인정보 수정'));
+        var form = el('form', 'card form-card');
+        form.noValidate = true;
+
+        var fName = el('div', 'field');
+        var lName = el('label', 'label', '이름(아이디)');
+        lName.setAttribute('for', 'mp-name');
+        var iName = el('input', 'input');
+        iName.id = 'mp-name';
+        iName.maxLength = 20;
+        iName.autocomplete = 'username';
+        iName.setAttribute('autocapitalize', 'none');
+        iName.spellcheck = false;
+        iName.placeholder = '한글·영문·숫자 2~20자 (공백 없이)';
+        iName.value = me.name || '';
+        fName.appendChild(lName);
+        fName.appendChild(iName);
+        form.appendChild(fName);
+
+        var fBirth = el('div', 'field');
+        var lBirth = el('label', 'label', '생년월일 (8자리 · 비밀번호)');
+        lBirth.setAttribute('for', 'mp-birth');
+        var iBirth = el('input', 'input');
+        iBirth.id = 'mp-birth';
+        iBirth.inputMode = 'numeric';
+        iBirth.maxLength = 8;
+        iBirth.autocomplete = 'off';
+        iBirth.placeholder = '예: 19870212';
+        iBirth.value = me.birth_date || '';
+        fBirth.appendChild(lBirth);
+        fBirth.appendChild(iBirth);
+        form.appendChild(fBirth);
+
+        var fGender = el('div', 'field');
+        fGender.appendChild(el('span', 'label', '성별'));
+        var seg = el('div', 'seg');
+        seg.setAttribute('role', 'group');
+        seg.setAttribute('aria-label', '성별');
+        var gender = me.gender === '남' || me.gender === '여' ? me.gender : '';
+        ['남', '여'].forEach(function (g) {
+          var gb = el('button', '', g);
+          gb.type = 'button';
+          if (gender === g) gb.classList.add('on');
+          gb.addEventListener('click', function () {
+            gender = g;
+            $$('button', seg).forEach(function (x) { x.classList.toggle('on', x === gb); });
+          });
+          seg.appendChild(gb);
+        });
+        fGender.appendChild(seg);
+        form.appendChild(fGender);
+
+        var save = el('button', 'btn-key', '저장');
+        save.type = 'submit';
+        form.appendChild(save);
+        var msg = el('div', 'msg');
+        msg.id = 'mp-msg';
+        msg.setAttribute('role', 'status');
+        form.appendChild(msg);
+        form.appendChild(el('div', 'mypage-note', '이름은 로그인 아이디이자 랭킹·전적에 표시되는 이름이에요. 생년월일은 비밀번호로 쓰이며, 바꿔 저장하면 다음 로그인부터 바뀐 생년월일이 비밀번호가 돼요.'));
+
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var name = iName.value.trim();
+          var birth = iBirth.value.trim();
+          if (!name) { setMsg(msg, '이름(아이디)을 입력해 주세요.', true); return; }
+          if (!/^\d{8}$/.test(birth)) { setMsg(msg, '생년월일 8자리를 입력해 주세요 (예: 19870212).', true); return; }
+          if (!gender) { setMsg(msg, '성별을 선택해 주세요.', true); return; }
+          save.disabled = true;
+          save.textContent = '저장 중…';
+          setMsg(msg, '', false);
+          api('me/profile', { method: 'PATCH', body: { name: name, birth_date: birth, gender: gender } }).then(function (res) {
+            state.me = res.user;
+            invalidateData();
+            state.admin.users = [];
+            avatarCache = {};
+            updateWho();
+            toast('내 정보를 수정했어요.');
+            warmData();
+            if (isDetailOpen()) renderDetailSheet();
+            var fresh = $('#mp-msg');
+            if (fresh) setMsg(fresh, res.message || '저장했어요.', false, true);
+          }).catch(function (e) {
+            if (e.status === 401) { handleAuthLost(); return; }
+            setMsg(msg, e.message || '저장하지 못했어요.', true);
+            save.disabled = false;
+            save.textContent = '저장';
+          });
+        });
+        body.appendChild(form);
+      }
+    };
+  }
+
+  function updateWho() {
+    var who = $('#who');
+    if (!who || !state.me) return;
+    who.textContent = state.me.name + (isDevMode() ? ' · 개발자' : isStaffMode() ? ' · 운영진' : '');
+  }
+
+  function maskRecoveryKey(key) {
+    return String(key || '').replace(/[A-Za-z0-9]/g, '•');
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function buildDeveloperRecoveryCard() {
+    var card = el('div', 'card recovery-card');
+    card.appendChild(el('div', 'mypage-h', '개발자 기기 이전 복구키'));
+    card.appendChild(el('div', 'mypage-note', '새 휴대폰이나 다른 브라우저에서 개발자 아이디·생년월일을 입력하면 이 복구키를 물어봐요. 복구키를 입력하면 개발자 권한이 새 기기로 옮겨지고 이 기기는 로그아웃돼요. 복구키는 본인만 알고 있어야 해요.'));
+    var keyRow = el('div', 'recovery-row');
+    var keyText = el('code', 'recovery-key masked', '•••-••••-••••-••••');
+    keyRow.appendChild(keyText);
+    card.appendChild(keyRow);
+    var shown = false;
+    var loadedKey = '';
+    function renderKey() {
+      if (loadedKey) keyText.textContent = shown ? loadedKey : maskRecoveryKey(loadedKey);
+      keyText.classList.toggle('masked', !shown);
+    }
+    var btns = el('div', 'mypage-actions');
+    var toggleBtn = button('보기', 'btn-fill btn-sm', function () {
+      if (!loadedKey) {
+        loadKey().then(function (k) {
+          if (!k) return;
+          shown = true;
+          toggleBtn.textContent = '숨기기';
+          renderKey();
+        });
+        return;
+      }
+      shown = !shown;
+      toggleBtn.textContent = shown ? '숨기기' : '보기';
+      renderKey();
+    });
+    var copyBtn = button('복사', 'btn-key btn-sm', function () {
+      function doCopy(k) {
+        if (!k) return;
+        var done = function () { toast('복구키를 복사했어요.'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(k).then(done, function () { fallbackCopy(k); done(); });
+        } else { fallbackCopy(k); done(); }
+      }
+      if (loadedKey) { doCopy(loadedKey); return; }
+      loadKey().then(function (k) {
+        if (!k) return;
+        shown = true;
+        toggleBtn.textContent = '숨기기';
+        renderKey();
+        doCopy(k);
+      });
+    });
+    var rotateBtn = button('복구키 재발급', 'btn-fill btn-sm btn-text-danger', function () {
+      showConfirm(btns, {
+        text: '새 복구키를 발급할까요? 이전 복구키는 바로 쓸 수 없게 돼요. 지금 보이는 복구키를 새 기기 이전에 꼭 다시 적어 두세요.',
+        confirmLabel: '재발급',
+        onConfirm: function () {
+          return api('admin/recovery-key/rotate', { method: 'POST' }).then(function (r) {
+            loadedKey = r.recovery_key || '';
+            shown = true;
+            toast(r.message || '새 복구키를 발급했어요.');
+            if (isDetailOpen()) renderDetailSheet();
+          });
+        },
+        onCancel: function () { if (isDetailOpen()) renderDetailSheet(); }
+      });
+    });
+    function loadKey() {
+      keyText.textContent = '불러오는 중…';
+      return api('admin/recovery-key').then(function (r) {
+        loadedKey = r.recovery_key || '';
+        renderKey();
+        return loadedKey;
+      }).catch(function (e) {
+        if (e.status === 401) { handleAuthLost(); return ''; }
+        keyText.textContent = e.message || '복구키를 불러오지 못했어요.';
+        return '';
+      });
+    }
+    btns.appendChild(toggleBtn);
+    btns.appendChild(copyBtn);
+    btns.appendChild(rotateBtn);
+    card.appendChild(btns);
+    loadKey();
+    return card;
+  }
+
+  function pickAvatarFile() {
+    if (state.avatarBusy) return;
+    var input = $('#avatar-file');
+    input.value = '';
+    input.click();
+  }
+
+  function compressAvatarFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('사진을 선택해 주세요.')); return; }
+      if (file.type && !/^image\//.test(file.type)) { reject(new Error('이미지 파일을 선택해 주세요.')); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        try {
+          var iw = img.naturalWidth || img.width;
+          var ih = img.naturalHeight || img.height;
+          if (!iw || !ih) throw new Error('empty');
+          var side = Math.min(iw, ih);
+          var sx = Math.floor((iw - side) / 2);
+          var sy = Math.floor((ih - side) / 2);
+          var canvas = document.createElement('canvas');
+          canvas.width = 240;
+          canvas.height = 240;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 240, 240);
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, 240, 240);
+          var out = canvas.toDataURL('image/jpeg', 0.8);
+          if (out.length > 110000) out = canvas.toDataURL('image/jpeg', 0.6);
+          if (out.length > 130000) { reject(new Error('사진을 줄이지 못했어요. 다른 사진을 선택해 주세요.')); return; }
+          resolve(out);
+        } catch (e) {
+          reject(new Error('사진을 처리하지 못했어요. 다른 사진을 선택해 주세요.'));
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('사진을 불러오지 못했어요. 다른 사진을 선택해 주세요.'));
+      };
+      img.src = url;
+    });
+  }
+
+  function onAvatarFileChange(ev) {
+    var input = ev.target;
+    var file = input.files && input.files[0];
+    if (!file || state.avatarBusy) return;
+    state.avatarBusy = true;
+    toast('사진을 준비하는 중…');
+    compressAvatarFile(file).then(function (dataUrl) {
+      return api('me/avatar', { method: 'POST', body: { avatar: dataUrl } });
+    }).then(function (res) {
+      if (state.me) {
+        state.me.has_avatar = !!res.has_avatar;
+        state.me.avatar_url = res.avatar_url || null;
+      }
+      avatarCache = {};
+      state.ranking = {};
+      state.admin.users = [];
+      state.staff.users = [];
+      state.profileMenuOpen = false;
+      toast('프로필 사진을 변경했어요.');
+      if (isDetailOpen()) renderDetailSheet();
+      if (state.tab === 'stats') return loadAndRenderStats();
+      return null;
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '사진을 올리지 못했어요.');
+    }).then(function () {
+      state.avatarBusy = false;
+      input.value = '';
+    });
+  }
+
+  function deleteAvatar() {
+    if (state.avatarBusy) return;
+    state.avatarBusy = true;
+    api('me/avatar', { method: 'POST', body: { avatar: null } }).then(function () {
+      if (state.me) {
+        state.me.has_avatar = false;
+        state.me.avatar_url = null;
+      }
+      avatarCache = {};
+      state.ranking = {};
+      state.admin.users = [];
+      state.staff.users = [];
+      state.profileMenuOpen = false;
+      toast('프로필 사진을 삭제했어요.');
+      if (isDetailOpen()) renderDetailSheet();
+      if (state.tab === 'stats') return loadAndRenderStats();
+      return null;
+    }).catch(function (e) {
+      if (e.status === 401) { handleAuthLost(); return; }
+      toast(e.message || '사진을 삭제하지 못했어요.');
+    }).then(function () { state.avatarBusy = false; });
+  }
+
+  /* ---------------- boot ---------------- */
+
+  function bindFormEvents() {
+    $$('#f-type button').forEach(function (b) {
+      b.addEventListener('click', function () { setFormType(b.dataset.type); });
+    });
+    $$('#f-result button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.form.result = b.dataset.result;
+        updateResultUI();
+        setHint('직접 선택했어요.');
+      });
+    });
+    $('#f-score').addEventListener('input', onScoreInput);
+    $('#match-form').addEventListener('submit', onSubmitMatch);
+    $('#edit-cancel').addEventListener('click', function () {
+      resetForm();
+      switchTab('list');
+    });
+  }
+
+  function bindStaticEvents() {
+    $('#auth-tab-login').addEventListener('click', function () {
+      setAuthTab('login');
+      setMsg('#login-msg', '', false);
+      setMsg('#reg-msg', '', false);
+    });
+    $('#auth-tab-register').addEventListener('click', function () {
+      setAuthTab('register');
+      setMsg('#login-msg', '', false);
+      setMsg('#reg-msg', '', false);
+    });
+    $('#login-form').addEventListener('submit', onLogin);
+    $('#register-form').addEventListener('submit', onRegister);
+    $('#rebind-submit').addEventListener('click', onRebindSubmit);
+    $('#rebind-cancel').addEventListener('click', cancelRebind);
+    $('#rebind-key').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); onRebindSubmit(); }
+    });
+    $$('#reg-gender button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.gender = b.dataset.g;
+        $$('#reg-gender button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      });
+    });
+    $('#offline-retry').addEventListener('click', retryConnect);
+    $('#mypage-btn').addEventListener('click', openMyPage);
+    $('#logout-btn').addEventListener('click', onLogout);
+    $('#avatar-file').addEventListener('change', onAvatarFileChange);
+    $('#rank-sheet-close').addEventListener('click', closeRankSheet);
+    $('#rank-sheet').addEventListener('click', function (ev) {
+      if (ev.target === $('#rank-sheet')) closeRankSheet();
+    });
+    $('#detail-close').addEventListener('click', closeDetail);
+    $('#detail-back').addEventListener('click', popDetail);
+    $('#detail-sheet').addEventListener('click', function (ev) {
+      if (ev.target === $('#detail-sheet')) closeDetail();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      if (isDetailOpen()) closeDetail();
+      else if (isSheetOpen()) closeRankSheet();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !state.me) return;
+      if (state.tab === 'stats') {
+        loadAndRenderStats();
+        if (isSheetOpen()) renderRankSheet();
+      } else if (state.tab === 'list') loadAndRenderList();
+      else if (state.tab === 'admin') refreshAdmin();
+      else if (state.tab === 'staff') refreshStaff();
+      else if (state.tab === 'record') {
+        refreshMembers().catch(function (e) { if (e.status === 401) handleAuthLost(); });
+      }
+    });
+    bindFormEvents();
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
+  }
+
+  function boot() {
+    buildPickers();
+    bindStaticEvents();
+    registerServiceWorker();
+    api('me').then(function (res) {
+      if (res.authenticated) {
+        state.me = res.user;
+        return enterApp();
+      }
+      if (state.token) setToken('');
+      showAuthScreen();
+      return null;
+    }).catch(function () {
+      showScreen('offline');
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
