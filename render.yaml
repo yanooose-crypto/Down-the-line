@@ -1,0 +1,33 @@
+# 다운더라인 PWA — Render Blueprint (원클릭 배포 예시)
+#
+# 사용법: Render 대시보드 → New → Blueprint → 이 저장소 선택 → Apply
+#
+# ▣ 아래 설정은 "유료 Starter + 영구 디스크" 조합입니다. (데이터 보존 O)
+#   - Render 무료 플랜은 디스크(영구 볼륨)를 붙일 수 없어 재배포/슬립 해제 때
+#     회원·경기 데이터가 사라질 수 있습니다. 무료로 쓸 때는 아래 disk 블록과
+#     DATA_DIR 을 지우고 plan 을 free 로 바꾸세요. (README 참고)
+#
+# ▣ ADMIN_BIRTH 는 보안상 이 파일에 적지 말고 Render 대시보드에서 값을 입력하세요
+#   (sync: false 로 두면 배포 시 화면에서 입력하게 됩니다).
+services:
+  - type: web
+    name: down-the-line
+    runtime: docker
+    plan: starter            # 무료로 쓸 때: free (disk 블록 삭제 + DATA_DIR 삭제)
+    region: singapore        # 한국과 가까운 리전 (원하면 ohio 등으로 변경)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ADMIN_ID
+        value: "오늘"
+      - key: ADMIN_BIRTH
+        sync: false          # 배포 화면에서 생년월일 8자리(예: 19870212)를 직접 입력
+      - key: ADMIN_GENDER
+        sync: false          # "남" 또는 "여"
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: dtl-data
+      mountPath: /data
+      sizeGB: 1
